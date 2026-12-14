@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>URBAN-15 | Gerçek Yol Ağı & Kapsayıcı Erişilebilirlik CBS</title>
-    <!-- Leaflet CSS -->
+    <!-- Leaflet (2D) & MapLibre GL (3D) CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
     <!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -453,7 +454,6 @@
         .telemetry-row:last-child { border-bottom: none; }
         .telemetry-val { font-family: var(--font-mono); font-weight: 600; color: var(--text-main); text-align: right; }
 
-        /* Sade Engel Özeti Satırı */
         .telemetry-row.barrier-summary-row {
             flex-direction: column;
             align-items: flex-start;
@@ -473,26 +473,169 @@
             width: 100%;
         }
 
-        /* Harita */
-        #map { flex: 1; height: 100%; background: var(--bg-base); }
+        /* Harita Sahnesi (2D Leaflet + 3D MapLibre Katmanı) */
+        .map-stage {
+            position: relative;
+            flex: 1;
+            height: 100%;
+            overflow: hidden;
+            background: var(--bg-base);
+        }
+        #map {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: var(--bg-base);
+        }
+        #map3d {
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            background: var(--bg-base);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        #map3d.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
 
-        /* Leaflet Kontrolleri, Popup & Bariyer Tooltip Tema Uyumu */
+        /* Şık 3D Kontrol Çubuğu (Harita Sol Üst) */
+        .view-3d-bar {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 460;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-3d-main {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-overlay);
+            backdrop-filter: blur(12px);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-md);
+            transition: all 0.18s ease;
+        }
+        .btn-3d-main:hover {
+            transform: translateY(-1px);
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-lg);
+        }
+        .btn-3d-main.active {
+            background: var(--ink-bg);
+            border-color: var(--ink-bg);
+            color: var(--ink-text);
+        }
+        .btn-3d-main .tag-3d {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 5px;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+        .btn-3d-main.active .tag-3d {
+            background: rgba(255, 255, 255, 0.16);
+            color: var(--ink-text);
+        }
+        [data-theme="dark"] .btn-3d-main.active .tag-3d {
+            background: rgba(24, 24, 27, 0.14);
+        }
+
+        .sub-3d-controls {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-overlay);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            padding: 4px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+        }
+        .sub-3d-controls.open { display: flex; }
+        .sub-3d-btn {
+            height: 30px;
+            padding: 0 10px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.15s;
+        }
+        .sub-3d-btn:hover { color: var(--text-main); background: var(--bg-hover); }
+        .sub-3d-btn.active {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border-color: var(--border-subtle);
+            box-shadow: var(--shadow-sm);
+        }
+        .hint-3d {
+            display: none;
+            font-size: 10.5px;
+            color: var(--text-muted);
+            background: var(--bg-overlay);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 10px;
+            border-radius: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+        .hint-3d.open { display: flex; align-items: center; gap: 5px; }
+
+        /* Leaflet & MapLibre Kontrolleri Tema Uyumu */
         .leaflet-control-zoom a,
-        .leaflet-control-layers {
+        .leaflet-control-layers,
+        .maplibregl-ctrl-group {
             background: var(--bg-card) !important;
             color: var(--text-main) !important;
-            border-color: var(--border-subtle) !important;
+            border: 1px solid var(--border-subtle) !important;
             box-shadow: var(--shadow-md) !important;
         }
-        .leaflet-control-zoom a:hover { background: var(--bg-hover) !important; }
+        .leaflet-control-zoom a:hover,
+        .maplibregl-ctrl-group button:hover { background: var(--bg-hover) !important; }
         .leaflet-control-layers-separator { border-top-color: var(--border-subtle) !important; }
+        .maplibregl-ctrl-group button + button { border-top-color: var(--border-subtle) !important; }
+        [data-theme="dark"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(0.92); }
+
         .leaflet-popup-content-wrapper,
-        .leaflet-popup-tip {
+        .leaflet-popup-tip,
+        .maplibregl-popup-content {
             background: var(--bg-card) !important;
             color: var(--text-main) !important;
             border: 1px solid var(--border-subtle);
+            border-radius: 10px !important;
             box-shadow: var(--shadow-md) !important;
         }
+        .maplibregl-popup-content { padding: 10px 12px !important; font-family: var(--font-sans) !important; }
+        .maplibregl-popup-close-button { color: var(--text-muted) !important; font-size: 16px !important; padding: 2px 6px !important; }
+        .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--bg-card) !important; }
+        .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--bg-card) !important; }
+        .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--bg-card) !important; }
+        .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--bg-card) !important; }
         .leaflet-popup-close-button { color: var(--text-muted) !important; }
 
         .barrier-tooltip {
@@ -555,6 +698,7 @@
             font-size: 11px;
             box-shadow: 0 2px 7px rgba(0,0,0,0.32);
             border: 2px solid #fff;
+            cursor: pointer;
         }
         .custom-poi-icon.outside {
             opacity: 0.38;
@@ -1117,8 +1261,36 @@
         </div>
     </aside>
 
-    <!-- Harita -->
-    <main id="map"></main>
+    <!-- Harita Sahnesi (2D + 3D) -->
+    <div class="map-stage">
+        <main id="map"></main>
+        <div id="map3d"></div>
+
+        <!-- 3D Geçiş & Görünüm Çubuğu -->
+        <div class="view-3d-bar">
+            <button class="btn-3d-main" id="btn-toggle-3d" onclick="toggle3DView()" title="3D Binalar ve Arazi Görünümü">
+                <i class="fa-solid fa-cubes"></i>
+                <span id="btn-3d-text">3D Görünüm</span>
+                <span class="tag-3d" id="btn-3d-tag">BETA</span>
+            </button>
+
+            <div class="sub-3d-controls" id="sub-3d-controls">
+                <button class="sub-3d-btn active" id="btn-3d-arch" onclick="set3DStyleMode('arch')">
+                    <i class="fa-solid fa-city"></i> Mimari
+                </button>
+                <button class="sub-3d-btn" id="btn-3d-sat" onclick="set3DStyleMode('sat')">
+                    <i class="fa-solid fa-satellite"></i> Uydu 3D
+                </button>
+                <button class="sub-3d-btn" id="btn-3d-orbit" onclick="rotate3DCamera()" title="Kamerayı 45° Döndür">
+                    <i class="fa-solid fa-rotate-right"></i> Döndür
+                </button>
+            </div>
+
+            <div class="hint-3d" id="hint-3d">
+                <i class="fa-solid fa-computer-mouse"></i> Ctrl + sürükle veya sağ tıkla kamerayı eğ
+            </div>
+        </div>
+    </div>
 
     <!-- Site İçi Navigasyon & Adım Adım Yol Tarifi Kartı -->
     <div class="route-card" id="route-card">
@@ -1226,8 +1398,9 @@
     </div>
 </div>
 
-<!-- Leaflet & Turf.js -->
+<!-- Leaflet (2D), MapLibre GL (3D) & Turf.js -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"></script>
 
 <script>
@@ -1247,6 +1420,7 @@
             icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
             label.innerText = isDark ? 'Açık' : 'Koyu';
         }
+        if (typeof update3DBaseStyle === 'function') update3DBaseStyle();
     }
 
     function toggleTheme() {
@@ -1415,7 +1589,7 @@
     }
 
     /* =====================================================================
-       3. HARİTA VE KATMAN KURULUMU
+       3. 2D HARİTA VE KATMAN KURULUMU (LEAFLET — HİÇ BOZULMADAN KORUNUR)
        ===================================================================== */
     const map = L.map('map', {
         center: cityConfig.besiktas.center,
@@ -1464,7 +1638,7 @@
     let currentNavBearing = 0;
 
     /* =====================================================================
-       4. UYGULAMA DURUMU (STATE)
+       4. UYGULAMA DURUMU (STATE) & 3D SAHNE DEĞİŞKENLERİ
        ===================================================================== */
     const graphCache = {};
     let currentCityKey = 'besiktas';
@@ -1475,6 +1649,18 @@
     let baseSpeedMs = 1.35;
     let lastDijkstra = null;
     let selectedPoiName = null;
+
+    // 3D MapLibre State (Lazy-load: sadece 3D'ye basınca yüklenir)
+    let is3DMode = false;
+    let map3d = null;
+    let map3dReady = false;
+    let mode3DStyle = 'arch'; // 'arch' | 'sat'
+    let homeMarker3d = null;
+    let navMarker3d = null;
+    let poiMarkers3d = [];
+    let barrierHoverPopup3d = null;
+    let lastRender3DData = null;
+    let lastRoute3DData = null;
 
     let activeRoute = null;
     let simState = {
@@ -1534,28 +1720,30 @@
         return dirs[Math.round(((deg % 360) / 45)) % 8];
     }
 
-    function buildProfileHomeIcon() {
+    function buildProfilePinHtml() {
         const meta = profileMeta[mobilityCondition] || profileMeta.standard;
+        return `
+            <div class="profile-pin-wrap">
+                <div class="profile-pin-pulse"></div>
+                <div class="profile-pin-badge">
+                    <i class="fa-solid ${meta.icon}"></i>
+                </div>
+            </div>
+        `;
+    }
+
+    function buildProfileHomeIcon() {
         return L.divIcon({
             className: '',
-            html: `
-                <div class="profile-pin-wrap">
-                    <div class="profile-pin-pulse"></div>
-                    <div class="profile-pin-badge">
-                        <i class="fa-solid ${meta.icon}"></i>
-                    </div>
-                </div>
-            `,
+            html: buildProfilePinHtml(),
             iconSize: [40, 40],
             iconAnchor: [20, 20]
         });
     }
 
-    function createOrUpdateNavMarker(lat, lon, bearingDeg) {
-        currentNavBearing = bearingDeg;
+    function buildNavPuckHtml(bearingDeg) {
         const meta = profileMeta[mobilityCondition] || profileMeta.standard;
-
-        const html = `
+        return `
             <div class="nav-puck-wrap">
                 <div class="nav-puck-rotator" style="transform: rotate(${bearingDeg.toFixed(1)}deg);">
                     <svg viewBox="0 0 64 64" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
@@ -1574,6 +1762,11 @@
                 </div>
             </div>
         `;
+    }
+
+    function createOrUpdateNavMarker(lat, lon, bearingDeg) {
+        currentNavBearing = bearingDeg;
+        const html = buildNavPuckHtml(bearingDeg);
 
         if (!navMarker) {
             const icon = L.divIcon({ className: '', html, iconSize: [64, 64], iconAnchor: [32, 32] });
@@ -1584,6 +1777,24 @@
             if (rotEl) rotEl.style.transform = `rotate(${bearingDeg.toFixed(1)}deg)`;
         }
 
+        // 3D sahnedeki yönlü ikonu da anlık güncelle
+        if (map3d && map3dReady) {
+            if (!navMarker3d) {
+                const wrap = document.createElement('div');
+                wrap.innerHTML = html;
+                navMarker3d = new maplibregl.Marker({ element: wrap.firstElementChild, anchor: 'center' })
+                    .setLngLat([lon, lat])
+                    .addTo(map3d);
+            } else {
+                navMarker3d.setLngLat([lon, lat]);
+                const rot3d = navMarker3d.getElement()?.querySelector('.nav-puck-rotator');
+                if (rot3d) {
+                    const relBearing = bearingDeg - map3d.getBearing();
+                    rot3d.style.transform = `rotate(${relBearing.toFixed(1)}deg)`;
+                }
+            }
+        }
+
         const c = bearingToTurkishCompass(bearingDeg);
         document.getElementById('hud-compass').innerText = c.short;
         document.getElementById('hud-deg').innerText = `${Math.round(bearingDeg)}°`;
@@ -1591,6 +1802,7 @@
 
     function removeNavMarker() {
         if (navMarker) { map.removeLayer(navMarker); navMarker = null; }
+        if (navMarker3d) { navMarker3d.remove(); navMarker3d = null; }
     }
 
     /* =====================================================================
@@ -1665,7 +1877,7 @@
     }
 
     /* =====================================================================
-       7. PROFİL BAZLI GEÇİŞ & SADE DİLLİ ENGEL SEBEBİ MODELİ (TSE 9111 / ADA)
+       7. PROFİL BAZLI GEÇİŞ, SADE ENGEL SEBEPLERİ & GİRDİ SINIRLARI
        ===================================================================== */
     function getEdgeBarrierInfo(edge) {
         const len = Math.round(edge[2]);
@@ -1790,7 +2002,8 @@
         return { short: 'Merdiven / dik yokuş', full: `Merdiven veya eğimi ${limitTxt}'ten fazla dik yokuş engeli` };
     }
 
-const physLimits = {
+    // Programatik Girdi Sınırlandırma (Clamping)
+    const physLimits = {
         'inp-age':    { min: 6,   max: 95,  def: 24 },
         'inp-height': { min: 100, max: 220, def: 175 },
         'inp-weight': { min: 25,  max: 180, def: 69 }
@@ -1998,8 +2211,8 @@ const physLimits = {
         const limitSec = targetMinutes * 60;
         const meta = profileMeta[mobilityCondition] || profileMeta.standard;
 
-        // Her profil için siyah yüksek kontrastlı konum ikonu
         const startCoord = [nodes[currentStartNode][0], nodes[currentStartNode][1]];
+        const startElev = nodes[currentStartNode][2];
         if (homeMarker) map.removeLayer(homeMarker);
         homeMarker = L.marker(startCoord, {
             icon: buildProfileHomeIcon(),
@@ -2008,7 +2221,7 @@ const physLimits = {
             <div style="font-family:var(--font-sans);">
                 <div style="font-size:10px; font-weight:700; text-transform:uppercase; color:var(--primary);">${meta.label}</div>
                 <strong style="color:var(--text-main);">Analiz Başlangıç Konumu</strong><br>
-                <span style="font-size:11px; color:var(--text-muted);">Rakım: ${nodes[currentStartNode][2].toFixed(1)} m</span><br>
+                <span style="font-size:11px; color:var(--text-muted);">Rakım: ${startElev.toFixed(1)} m</span><br>
                 <span style="font-size:11px; color:var(--primary);">Değiştirmek için haritada başka yere tıklayın.</span>
             </div>
         `);
@@ -2066,10 +2279,14 @@ const physLimits = {
         bandConfigs.push({ sec: Math.min(300, limitSec), color: '#0d9488', fillOpacity: 0.16 * hullOpacityScale, dash: null, weight: 1.6 });
 
         let areaKm2 = 0;
+        const hullFeatures3D = [];
         bandConfigs.forEach((bc, idx) => {
             const hull = buildConcaveBandHull(nodes, distTime, bc.sec);
             if (!hull) return;
             if (idx === 0) areaKm2 = turf.area(hull) / 1e6;
+            hull.properties = { color: bc.color, fillOpacity: bc.fillOpacity };
+            hullFeatures3D.push(hull);
+
             L.geoJSON(hull, {
                 style: {
                     color: bc.color,
@@ -2107,7 +2324,7 @@ const physLimits = {
             }).addTo(tactileLayer);
         }
 
-        // 5. Etkileşimli Bariyer Segmentleri (Sade ve anlaşılır engel açıklamaları)
+        // 5. Etkileşimli Bariyer Segmentleri
         barrierItems.forEach(({ seg, info }) => {
             const line = L.polyline(seg, {
                 renderer: canvasRenderer,
@@ -2154,7 +2371,7 @@ const physLimits = {
             });
         });
 
-        // Telemetri Güncelleme — Herkesin anlayacağı sade açıklamalar
+        // Telemetri Güncelleme
         const avgGradePct = totalReachableMeters > 0 ? ((gradeWeightedSum / totalReachableMeters) * 100).toFixed(1) : '0.0';
         document.getElementById('tele-avg-grade').innerText = `%${avgGradePct}`;
         document.getElementById('stat-street-km').innerText = `${(totalReachableMeters / 1000).toFixed(1)} km`;
@@ -2185,7 +2402,19 @@ const physLimits = {
             stepsStatusEl.style.color = "var(--accent)";
         }
 
-        renderPOIs(graph, limitSec);
+        const renderedPois = renderPOIs(graph, limitSec);
+
+        // 3D sahne için güncel veriyi sakla ve 3D açıksa anında senkronize et
+        lastRender3DData = {
+            startCoord,
+            startElev,
+            hullFeatures3D,
+            band1, band2, band3,
+            tactileSegs,
+            barrierItems,
+            renderedPois
+        };
+        if (map3d && map3dReady) sync3DData();
     }
 
     function renderPOIs(graph, limitSec) {
@@ -2248,6 +2477,8 @@ const physLimits = {
         const rank = { accessible: 0, limited: 1, outside: 2, blocked: 3 };
         enriched.sort((a, b) => (rank[a.status] - rank[b.status]) || (a.timeSec - b.timeSec));
 
+        const visibleItems = [];
+
         enriched.forEach(item => {
             const { poi, timeSec, meters, tactileRatio, climb, hasRoute, status, blockedReason } = item;
             const catCfg = categories[poi.cat];
@@ -2277,8 +2508,7 @@ const physLimits = {
                 statusLine = `<span style="color:var(--warning); font-weight:700;">❌ Süre Dışı (${minsText} • ${distText})</span>`;
             }
 
-            const marker = L.marker(poi.coords, { icon: divIcon }).addTo(poiLayer);
-            marker.bindPopup(`
+            const popupHtml = `
                 <div style="font-family:var(--font-sans); min-width:210px;">
                     <div style="font-size:10px; font-weight:700; text-transform:uppercase; color:${catCfg.color};">${catCfg.label}</div>
                     <strong style="font-size:13px; color:var(--text-main);">${poi.name}</strong>
@@ -2289,7 +2519,14 @@ const physLimits = {
                     </div>
                     <div style="font-size:11px;">${statusLine}</div>
                 </div>
-            `);
+            `;
+
+            item.popupHtml = popupHtml;
+            item.iconClass = iconClass;
+            visibleItems.push(item);
+
+            const marker = L.marker(poi.coords, { icon: divIcon }).addTo(poiLayer);
+            marker.bindPopup(popupHtml);
             marker.on('click', () => {
                 selectedPoiName = poi.name;
                 if (hasRoute) drawRealDijkstraRoute(item);
@@ -2326,9 +2563,15 @@ const physLimits = {
                 selectedPoiName = poi.name;
                 document.querySelectorAll('.poi-card').forEach(c => c.classList.remove('selected'));
                 card.classList.add('selected');
-                marker.openPopup();
-                if (hasRoute) drawRealDijkstraRoute(item);
-                else clearSelectedRoute();
+                if (!is3DMode) marker.openPopup();
+                if (hasRoute) {
+                    drawRealDijkstraRoute(item);
+                } else {
+                    clearSelectedRoute();
+                    if (is3DMode && map3d) {
+                        map3d.flyTo({ center: [poi.coords[1], poi.coords[0]], zoom: 16, pitch: 58, duration: 700 });
+                    }
+                }
             };
             poiContainer.appendChild(card);
         });
@@ -2342,6 +2585,8 @@ const physLimits = {
         const scoreEl = document.getElementById('stat-equity-score');
         scoreEl.innerText = `%${equity}`;
         scoreEl.style.color = equity >= 65 ? 'var(--accent)' : (equity >= 35 ? 'var(--warning)' : 'var(--danger)');
+
+        return visibleItems;
     }
 
     /* =====================================================================
@@ -2485,16 +2730,33 @@ const physLimits = {
         }
 
         const isLimited = item.status === 'limited';
+        const routeColor = isLimited ? '#a855f7' : '#f59e0b';
         L.polyline(pathCoords, { color: '#18181b', weight: 8, opacity: 0.72, interactive: false }).addTo(routeLayer);
         const mainRouteLine = L.polyline(pathCoords, {
-            color: isLimited ? '#a855f7' : '#f59e0b',
+            color: routeColor,
             weight: 4.5,
             dashArray: isLimited ? '7, 7' : null,
             opacity: 0.98,
             interactive: false
         }).addTo(routeLayer);
 
-        map.fitBounds(mainRouteLine.getBounds(), { paddingTopLeft: [40, 40], paddingBottomRight: [370, 220], maxZoom: 17 });
+        // 3D Rota verisini kaydet ve çiz
+        const coordsLonLat = pathCoords.map(c => [c[1], c[0]]);
+        lastRoute3DData = { coordsLonLat, color: routeColor, isLimited };
+        if (map3d && map3dReady) sync3DRoute();
+
+        if (is3DMode && map3d && map3dReady) {
+            const bounds = new maplibregl.LngLatBounds(coordsLonLat[0], coordsLonLat[0]);
+            coordsLonLat.forEach(pt => bounds.extend(pt));
+            map3d.fitBounds(bounds, {
+                padding: { top: 80, left: 60, right: 380, bottom: 230 },
+                pitch: 58,
+                maxZoom: 16.5,
+                duration: 800
+            });
+        } else {
+            map.fitBounds(mainRouteLine.getBounds(), { paddingTopLeft: [40, 40], paddingBottomRight: [370, 220], maxZoom: 17 });
+        }
 
         const steps = buildTurnByTurnSteps(segments, item.poi.name);
         activeRoute = { segments, steps, totalMeters: cumDist, totalTimeSec: cumTime, item };
@@ -2558,7 +2820,11 @@ const physLimits = {
             `;
 
             row.onclick = () => {
-                map.flyTo(st.coord, 17, { duration: 0.45 });
+                if (is3DMode && map3d) {
+                    map3d.flyTo({ center: [st.coord[1], st.coord[0]], zoom: 16.5, pitch: 60, duration: 500 });
+                } else {
+                    map.flyTo(st.coord, 17, { duration: 0.45 });
+                }
                 if (!simState.running) {
                     createOrUpdateNavMarker(st.coord[0], st.coord[1], st.bearing);
                     highlightActiveStep(idx);
@@ -2606,7 +2872,7 @@ const physLimits = {
     }
 
     /* =====================================================================
-       11. CANLI YÜRÜYÜŞ SİMÜLASYONU
+       11. CANLI YÜRÜYÜŞ SİMÜLASYONU (2D + 3D SENKRON)
        ===================================================================== */
     function toggleWalkSimulation() {
         if (!activeRoute) return;
@@ -2709,6 +2975,16 @@ const physLimits = {
         for (let i = 0; i < segIdx; i++) doneCoords.push([segs[i].lat2, segs[i].lon2]);
         doneCoords.push([curLat, curLon]);
         L.polyline(doneCoords, { color: '#059669', weight: 5, opacity: 0.95, interactive: false }).addTo(progressLayer);
+
+        if (map3d && map3dReady) {
+            const src = map3d.getSource('u15-progress');
+            if (src) {
+                src.setData({
+                    type: 'Feature',
+                    geometry: { type: 'LineString', coordinates: doneCoords.map(c => [c[1], c[0]]) }
+                });
+            }
+        }
     }
 
     /* =====================================================================
@@ -2771,7 +3047,8 @@ const physLimits = {
                 }
                 showGpsNote(null);
                 createOrUpdateNavMarker(lat, lon, (heading !== null && !isNaN(heading)) ? heading : currentNavBearing);
-                map.panTo([lat, lon], { animate: true });
+                if (is3DMode && map3d) map3d.panTo([lon, lat]);
+                else map.panTo([lat, lon], { animate: true });
             },
             (err) => {
                 showGpsNote(`GPS alınamadı (${err.message}). Demo için "Yürüyüşü Başlat"ı kullanabilirsiniz.`);
@@ -2798,13 +3075,445 @@ const physLimits = {
         progressLayer.clearLayers();
         removeNavMarker();
         activeRoute = null;
+        lastRoute3DData = null;
         selectedPoiName = null;
+        if (map3d && map3dReady) sync3DRoute();
         document.getElementById('route-card').classList.remove('open');
         document.querySelectorAll('.poi-card').forEach(c => c.classList.remove('selected'));
     }
 
     /* =====================================================================
-       13. KATEGORİ FİLTRE VE KONTROL BUTONLARI
+       13. 3D MAPLIBRE GL SAHNE MOTORU (BİNALAR + GERÇEK ARAZİ KABARTISI)
+       ===================================================================== */
+    const EMPTY_FC = { type: 'FeatureCollection', features: [] };
+
+    function segsToFC(segs, props = {}) {
+        return {
+            type: 'FeatureCollection',
+            features: segs.map(s => ({
+                type: 'Feature',
+                properties: props,
+                geometry: { type: 'LineString', coordinates: [[s[0][1], s[0][0]], [s[1][1], s[1][0]]] }
+            }))
+        };
+    }
+
+    function toggle3DView() {
+        is3DMode = !is3DMode;
+        const container = document.getElementById('map3d');
+        const btn = document.getElementById('btn-toggle-3d');
+        const btnText = document.getElementById('btn-3d-text');
+        const btnTag = document.getElementById('btn-3d-tag');
+        const subCtrl = document.getElementById('sub-3d-controls');
+        const hint = document.getElementById('hint-3d');
+
+        if (is3DMode) {
+            container.classList.add('active');
+            btn.classList.add('active');
+            btnText.innerText = '2D Harita';
+            btnTag.innerText = '3D AKTİF';
+            subCtrl.classList.add('open');
+            hint.classList.add('open');
+
+            const c = map.getCenter();
+            const z3d = Math.max(12.5, map.getZoom() - 0.85);
+
+            if (!map3d) {
+                init3DMap(c.lng, c.lat, z3d);
+            } else {
+                map3d.resize();
+                map3d.jumpTo({ center: [c.lng, c.lat], zoom: z3d, pitch: 0, bearing: 0 });
+                setTimeout(() => {
+                    map3d.easeTo({ pitch: 58, bearing: -18, duration: 850 });
+                }, 40);
+                if (map3dReady) {
+                    update3DBaseStyle();
+                    sync3DData();
+                    sync3DRoute();
+                }
+            }
+        } else {
+            container.classList.remove('active');
+            btn.classList.remove('active');
+            btnText.innerText = '3D Görünüm';
+            btnTag.innerText = 'BETA';
+            subCtrl.classList.remove('open');
+            hint.classList.remove('open');
+
+            if (map3d) {
+                const c = map3d.getCenter();
+                const z2d = Math.min(18, Math.max(13, Math.round(map3d.getZoom() + 0.85)));
+                map.setView([c.lat, c.lng], z2d, { animate: false });
+            }
+        }
+    }
+
+    function init3DMap(lng, lat, zoom) {
+        map3d = new maplibregl.Map({
+            container: 'map3d',
+            style: 'https://tiles.openfreemap.org/styles/liberty',
+            center: [lng, lat],
+            zoom: zoom,
+            pitch: 0,
+            bearing: 0,
+            maxPitch: 75,
+            antialias: true
+        });
+
+        map3d.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+
+        map3d.on('load', () => {
+            // 1. Gerçek 3D Arazi Kabartısı (AWS Mapzen Terrarium DEM — Key'siz)
+            try {
+                map3d.addSource('terrarium-dem', {
+                    type: 'raster-dem',
+                    tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+                    tileSize: 256,
+                    maxzoom: 14,
+                    encoding: 'terrarium'
+                });
+                map3d.setTerrain({ source: 'terrarium-dem', exaggeration: 1.25 });
+            } catch (_) {}
+
+            // 2. Uydu 3D & Koyu Tema 3D için Esri Altlık Kaynakları
+            map3d.addSource('esri-sat-src', {
+                type: 'raster',
+                tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                tileSize: 256,
+                maxzoom: 19
+            });
+            map3d.addSource('esri-dark-src', {
+                type: 'raster',
+                tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'],
+                tileSize: 256,
+                maxzoom: 16
+            });
+
+            // Stil içindeki mevcut 3D bina katmanını gizleyip kendi yüksek kontrastlı 3D binamızı ekleyelim
+            const style = map3d.getStyle();
+            let vectorSourceId = null;
+            Object.entries(style.sources || {}).forEach(([k, s]) => {
+                if (s.type === 'vector' && !vectorSourceId) vectorSourceId = k;
+            });
+
+            // Etiket katmanını bul (uydu/koyu altlığı etiketlerin altına koymak için)
+            let firstSymbolId = undefined;
+            (style.layers || []).forEach(l => {
+                if (l.type === 'fill-extrusion') {
+                    map3d.setLayoutProperty(l.id, 'visibility', 'none');
+                }
+                if (!firstSymbolId && l.type === 'symbol') {
+                    firstSymbolId = l.id;
+                }
+            });
+
+            map3d.addLayer({
+                id: 'u15-dark-raster',
+                type: 'raster',
+                source: 'esri-dark-src',
+                layout: { visibility: 'none' }
+            }, firstSymbolId);
+
+            map3d.addLayer({
+                id: 'u15-sat-raster',
+                type: 'raster',
+                source: 'esri-sat-src',
+                layout: { visibility: 'none' }
+            }, firstSymbolId);
+
+            // 3. Analiz GeoJSON Kaynakları
+            ['u15-hulls', 'u15-band3', 'u15-band2', 'u15-band1', 'u15-tactile', 'u15-barriers', 'u15-route', 'u15-progress']
+                .forEach(id => map3d.addSource(id, { type: 'geojson', data: EMPTY_FC }));
+
+            // Buffer Alanları
+            map3d.addLayer({
+                id: 'u15-hulls-fill',
+                type: 'fill',
+                source: 'u15-hulls',
+                paint: {
+                    'fill-color': ['get', 'color'],
+                    'fill-opacity': ['get', 'fillOpacity']
+                }
+            });
+            map3d.addLayer({
+                id: 'u15-hulls-outline',
+                type: 'line',
+                source: 'u15-hulls',
+                paint: {
+                    'line-color': ['get', 'color'],
+                    'line-width': 2,
+                    'line-dasharray': [4, 3],
+                    'line-opacity': 0.75
+                }
+            });
+
+            // Sokak Buffer Koridoru (Halo) + Net Sokak Çizgileri
+            const addBand3D = (srcId, color, haloW, lineW) => {
+                map3d.addLayer({
+                    id: `${srcId}-halo`,
+                    type: 'line',
+                    source: srcId,
+                    layout: { 'line-cap': 'round', 'line-join': 'round' },
+                    paint: { 'line-color': color, 'line-width': haloW, 'line-opacity': 0.16 }
+                });
+                map3d.addLayer({
+                    id: `${srcId}-line`,
+                    type: 'line',
+                    source: srcId,
+                    layout: { 'line-cap': 'round', 'line-join': 'round' },
+                    paint: { 'line-color': color, 'line-width': lineW, 'line-opacity': 0.88 }
+                });
+            };
+            addBand3D('u15-band3', '#4f46e5', 14, 2.5);
+            addBand3D('u15-band2', '#0284c7', 14, 2.8);
+            addBand3D('u15-band1', '#0d9488', 14, 3.1);
+
+            // Kılavuz İzli Yollar
+            map3d.addLayer({
+                id: 'u15-tactile-line',
+                type: 'line',
+                source: 'u15-tactile',
+                layout: { 'line-cap': 'round' },
+                paint: { 'line-color': '#9333ea', 'line-width': 4.2, 'line-opacity': 0.96 }
+            });
+
+            // Etkileşimli Kırmızı Engel Çizgileri
+            map3d.addLayer({
+                id: 'u15-barriers-line',
+                type: 'line',
+                source: 'u15-barriers',
+                paint: {
+                    'line-color': '#e11d48',
+                    'line-width': 4.5,
+                    'line-dasharray': [2, 2],
+                    'line-opacity': 0.96
+                }
+            });
+
+            // 4. 3D Binalar (Fill-Extrusion)
+            if (vectorSourceId) {
+                map3d.addLayer({
+                    id: 'u15-3d-buildings',
+                    type: 'fill-extrusion',
+                    source: vectorSourceId,
+                    'source-layer': 'building',
+                    minzoom: 13.5,
+                    paint: {
+                        'fill-extrusion-color': '#e8e5de',
+                        'fill-extrusion-height': [
+                            'interpolate', ['linear'], ['zoom'],
+                            13.5, 0,
+                            14.2, ['coalesce', ['get', 'render_height'], ['get', 'height'], 11]
+                        ],
+                        'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+                        'fill-extrusion-opacity': 0.84
+                    }
+                });
+            }
+
+            // 5. Aktif Yürüme Rotası ve Tamamlanan Yeşil İz
+            map3d.addLayer({
+                id: 'u15-route-casing',
+                type: 'line',
+                source: 'u15-route',
+                layout: { 'line-cap': 'round', 'line-join': 'round' },
+                paint: { 'line-color': '#18181b', 'line-width': 8.5, 'line-opacity': 0.78 }
+            });
+            map3d.addLayer({
+                id: 'u15-route-line',
+                type: 'line',
+                source: 'u15-route',
+                layout: { 'line-cap': 'round', 'line-join': 'round' },
+                paint: { 'line-color': '#f59e0b', 'line-width': 4.8, 'line-opacity': 0.98 }
+            });
+            map3d.addLayer({
+                id: 'u15-progress-line',
+                type: 'line',
+                source: 'u15-progress',
+                layout: { 'line-cap': 'round', 'line-join': 'round' },
+                paint: { 'line-color': '#059669', 'line-width': 5.2, 'line-opacity': 0.98 }
+            });
+
+            // 3D Bariyer Hover & Click Etkileşimi
+            barrierHoverPopup3d = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
+
+            map3d.on('mousemove', 'u15-barriers-line', (e) => {
+                map3d.getCanvas().style.cursor = 'pointer';
+                const p = e.features?.[0]?.properties;
+                if (!p) return;
+                barrierHoverPopup3d
+                    .setLngLat(e.lngLat)
+                    .setHTML(`
+                        <div style="display:flex; align-items:center; gap:6px; font-weight:700; color:#e11d48; font-size:11.5px;">
+                            <i class="fa-solid ${p.icon}"></i><span>${p.title}</span>
+                        </div>
+                        <div style="font-size:10.5px; color:var(--text-muted); margin-top:2px;">
+                            ${p.detail} • ${p.len} m
+                        </div>
+                    `)
+                    .addTo(map3d);
+            });
+            map3d.on('mouseleave', 'u15-barriers-line', () => {
+                map3d.getCanvas().style.cursor = '';
+                barrierHoverPopup3d.remove();
+            });
+
+            // 3D Haritaya tıklayınca yeni başlangıç konumu belirle
+            map3d.on('click', (e) => {
+                const hitBarrier = map3d.queryRenderedFeatures(e.point, { layers: ['u15-barriers-line'] });
+                if (hitBarrier.length > 0) return;
+                if (e.originalEvent.target.closest('.maplibregl-marker') || e.originalEvent.target.closest('.maplibregl-popup')) return;
+
+                currentClickLatLng = [e.lngLat.lat, e.lngLat.lng];
+                clearSelectedRoute();
+                runNetworkAnalysis();
+            });
+
+            // Kamera döndükçe 3D yön konisini güncel tut
+            map3d.on('rotate', () => {
+                if (navMarker3d) {
+                    const rot3d = navMarker3d.getElement()?.querySelector('.nav-puck-rotator');
+                    if (rot3d) {
+                        const rel = currentNavBearing - map3d.getBearing();
+                        rot3d.style.transform = `rotate(${rel.toFixed(1)}deg)`;
+                    }
+                }
+            });
+
+            map3dReady = true;
+            update3DBaseStyle();
+            sync3DData();
+            sync3DRoute();
+
+            // Yumuşak 3D kamera eğim animasyonu
+            map3d.easeTo({ pitch: 58, bearing: -18, duration: 950 });
+        });
+    }
+
+    function set3DStyleMode(mode) {
+        mode3DStyle = mode;
+        document.getElementById('btn-3d-arch').classList.toggle('active', mode === 'arch');
+        document.getElementById('btn-3d-sat').classList.toggle('active', mode === 'sat');
+        update3DBaseStyle();
+    }
+
+    function rotate3DCamera() {
+        if (!map3d || !map3dReady) return;
+        const nextBearing = (map3d.getBearing() + 45) % 360;
+        map3d.easeTo({ bearing: nextBearing, pitch: Math.max(48, map3d.getPitch()), duration: 600 });
+    }
+
+    function update3DBaseStyle() {
+        if (!map3d || !map3dReady) return;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const isSat = mode3DStyle === 'sat';
+
+        if (map3d.getLayer('u15-sat-raster')) {
+            map3d.setLayoutProperty('u15-sat-raster', 'visibility', isSat ? 'visible' : 'none');
+        }
+        if (map3d.getLayer('u15-dark-raster')) {
+            map3d.setLayoutProperty('u15-dark-raster', 'visibility', (!isSat && isDark) ? 'visible' : 'none');
+        }
+        if (map3d.getLayer('u15-3d-buildings')) {
+            if (isSat) {
+                map3d.setPaintProperty('u15-3d-buildings', 'fill-extrusion-color', '#f5f4f0');
+                map3d.setPaintProperty('u15-3d-buildings', 'fill-extrusion-opacity', 0.56);
+            } else if (isDark) {
+                map3d.setPaintProperty('u15-3d-buildings', 'fill-extrusion-color', '#2c2c33');
+                map3d.setPaintProperty('u15-3d-buildings', 'fill-extrusion-opacity', 0.88);
+            } else {
+                map3d.setPaintProperty('u15-3d-buildings', 'fill-extrusion-color', '#e6e3db');
+                map3d.setPaintProperty('u15-3d-buildings', 'fill-extrusion-opacity', 0.86);
+            }
+        }
+    }
+
+    function sync3DData() {
+        if (!map3d || !map3dReady || !lastRender3DData) return;
+        const d = lastRender3DData;
+
+        map3d.getSource('u15-hulls')?.setData({ type: 'FeatureCollection', features: d.hullFeatures3D });
+        map3d.getSource('u15-band1')?.setData(segsToFC(d.band1));
+        map3d.getSource('u15-band2')?.setData(segsToFC(d.band2));
+        map3d.getSource('u15-band3')?.setData(segsToFC(d.band3));
+        map3d.getSource('u15-tactile')?.setData(segsToFC(d.tactileSegs));
+
+        map3d.getSource('u15-barriers')?.setData({
+            type: 'FeatureCollection',
+            features: d.barrierItems.map(({ seg, info }) => ({
+                type: 'Feature',
+                properties: { title: info.title, detail: info.detail, icon: info.icon, len: info.len },
+                geometry: { type: 'LineString', coordinates: [[seg[0][1], seg[0][0]], [seg[1][1], seg[1][0]]] }
+            }))
+        });
+
+        // 3D Başlangıç Profil İkonu (Siyah)
+        if (homeMarker3d) homeMarker3d.remove();
+        const homeWrap = document.createElement('div');
+        homeWrap.innerHTML = buildProfilePinHtml();
+        const meta = profileMeta[mobilityCondition] || profileMeta.standard;
+        const homePopup3d = new maplibregl.Popup({ offset: 18 }).setHTML(`
+            <div style="font-family:var(--font-sans);">
+                <div style="font-size:10px; font-weight:700; text-transform:uppercase; color:var(--primary);">${meta.label}</div>
+                <strong style="color:var(--text-main);">Analiz Başlangıç Konumu</strong><br>
+                <span style="font-size:11px; color:var(--text-muted);">Rakım: ${d.startElev.toFixed(1)} m</span>
+            </div>
+        `);
+        homeMarker3d = new maplibregl.Marker({ element: homeWrap.firstElementChild, anchor: 'center' })
+            .setLngLat([d.startCoord[1], d.startCoord[0]])
+            .setPopup(homePopup3d)
+            .addTo(map3d);
+
+        // 3D POI İkonları
+        poiMarkers3d.forEach(m => m.remove());
+        poiMarkers3d = [];
+
+        d.renderedPois.forEach(item => {
+            const catCfg = categories[item.poi.cat];
+            const el = document.createElement('div');
+            el.className = `custom-poi-icon ${item.iconClass}`;
+            el.style.width = '26px';
+            el.style.height = '26px';
+            el.style.background = catCfg.color;
+            el.innerHTML = `<i class="fa-solid ${catCfg.icon}"></i>`;
+
+            const popup = new maplibregl.Popup({ offset: 16 }).setHTML(item.popupHtml);
+
+            el.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                selectedPoiName = item.poi.name;
+                if (item.hasRoute) drawRealDijkstraRoute(item);
+            });
+
+            const m = new maplibregl.Marker({ element: el, anchor: 'center' })
+                .setLngLat([item.poi.coords[1], item.poi.coords[0]])
+                .setPopup(popup)
+                .addTo(map3d);
+            poiMarkers3d.push(m);
+        });
+    }
+
+    function sync3DRoute() {
+        if (!map3d || !map3dReady) return;
+        const routeSrc = map3d.getSource('u15-route');
+        const progSrc = map3d.getSource('u15-progress');
+
+        if (!lastRoute3DData) {
+            routeSrc?.setData(EMPTY_FC);
+            progSrc?.setData(EMPTY_FC);
+            return;
+        }
+
+        routeSrc?.setData({
+            type: 'Feature',
+            geometry: { type: 'LineString', coordinates: lastRoute3DData.coordsLonLat }
+        });
+        map3d.setPaintProperty('u15-route-line', 'line-color', lastRoute3DData.color);
+        progSrc?.setData(EMPTY_FC);
+    }
+
+    /* =====================================================================
+       14. KATEGORİ FİLTRE VE KONTROL BUTONLARI
        ===================================================================== */
     function renderCategoryChips(countsByCat = {}) {
         const container = document.getElementById('category-filters');
@@ -2860,6 +3569,9 @@ const physLimits = {
         clearSelectedRoute();
         currentClickLatLng = cityConfig[cityKey].center;
         map.flyTo(currentClickLatLng, 15);
+        if (is3DMode && map3d) {
+            map3d.flyTo({ center: [currentClickLatLng[1], currentClickLatLng[0]], zoom: 14.5, pitch: 58, bearing: -18, duration: 1000 });
+        }
         runNetworkAnalysis();
     }
 
