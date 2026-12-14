@@ -1430,12 +1430,6 @@
         try { localStorage.setItem('urban15-theme', next); } catch (_) {}
     }
 
-    (function initTheme() {
-        let saved = 'light';
-        try { saved = localStorage.getItem('urban15-theme') || 'light'; } catch (_) {}
-        applyTheme(saved);
-    })();
-
     /* =====================================================================
        1. PROFİL İKONLARI (HERKES İÇİN YÜKSEK KONTRASTLI SİYAH), KATEGORİLER & POI
        ===================================================================== */
@@ -3576,6 +3570,11 @@
     }
 
     // Başlat
+    (function initTheme() {
+     let saved = 'light';
+     try { saved = localStorage.getItem('urban15-theme') || 'light'; } catch (_) {}
+     applyTheme(saved);
+ })();
     renderCategoryChips();
     calculatePhysiology();
 </script>
