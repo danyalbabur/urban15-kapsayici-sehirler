@@ -216,7 +216,7 @@
         .fav-star.on { color:#f59e0b; }
 
         /* ===================== ROTA, YÜKSEKLİK GRAFİĞİ & NAVİGASYON ===================== */
-        .route-card { position:absolute; bottom:14px; left:14px; width:395px; max-height:470px; z-index:520; background:var(--bg-overlay); backdrop-filter:blur(14px); border:1.5px solid var(--border-strong); border-radius:16px; padding:12px 14px; box-shadow:var(--shadow-lg); display:none; flex-direction:column; gap:8px; }
+        .route-card { position:absolute; bottom:14px; left:64px; width:395px; max-height:470px; z-index:520; background:var(--bg-overlay); backdrop-filter:blur(14px); border:1.5px solid var(--border-strong); border-radius:16px; padding:12px 14px; box-shadow:var(--shadow-lg); display:none; flex-direction:column; gap:8px; }
         .route-card.open { display:flex; }
         .rc-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
         .rc-close { width:26px; height:26px; border-radius:8px; border:1px solid var(--border-subtle); background:var(--bg-input); color:var(--text-muted); cursor:pointer; }
@@ -797,10 +797,34 @@
 
     let is3DMode = false, map3d = null, map3dReady = false, mode3DStyle = 'arch';
     let homeMarker3d = null, navMarker3d = null, elevMarker3d = null, poiMarkers3d = [], userBarMarkers3d = [], barrierHoverPopup3d = null;
-    let lastRender3DData = null, lastRoute3DData = null;
+    let lastRender3DData = null, lastRoute3DData = null, lastProgress3DCoords = null;
 
     let simState = { running:false, rafId:null, lastTs:0, elapsedSimSec:0, speedMult:6, speeds:[1,3,6,12] };
-    let gpsState = { active:false, watchId:null, lastCoords:null };
+    let gpsState = { active:false, watchId:null, lastCoords:null, compassHandler:null };
+
+    // Programatik Girdi Sınırlandırma (Clamping)
+    const obLimits = {
+        'ob-age':    { min:6,   max:95,  def:24 },
+        'ob-height': { min:100, max:220, def:175 },
+        'ob-weight': { min:25,  max:180, def:69 }
+    };
+
+    function getClampedObVal(id, forceMin = false) {
+        const el = document.getElementById(id), { min, max, def } = obLimits[id];
+        let val = parseFloat(el.value);
+        if (isNaN(val)) { if (forceMin) el.value = def; return def; }
+        if (val > max) { val = max; el.value = max; }
+        if (val < 0)   { val = min; el.value = min; }
+        const clamped = Math.max(min, Math.min(max, val));
+        if (forceMin) el.value = clamped;
+        return clamped;
+    }
+
+    Object.keys(obLimits).forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('keydown', e => { if (['e','E','+','-'].includes(e.key)) e.preventDefault(); });
+        el.addEventListener('blur', () => { getClampedObVal(id, true); updateObPreview(); });
+    });
 
     function goObStep(step) {
         document.getElementById('ob-step-1').classList.toggle('active', step === 1);
@@ -838,17 +862,18 @@
         btn.classList.add('selected');
     }
     function updateObPreview() {
-        const h = Math.max(100, Math.min(220, parseFloat(document.getElementById('ob-height').value) || 175));
-        const w = Math.max(25, Math.min(180, parseFloat(document.getElementById('ob-weight').value) || 69));
+        getClampedObVal('ob-age', false);
+        const h = getClampedObVal('ob-height', false);
+        const w = getClampedObVal('ob-weight', false);
         document.getElementById('ob-bmi-pill').innerText = `BMI ${(w / ((h/100)**2)).toFixed(1)}`;
     }
     function openOnboarding() { goObStep(1); document.getElementById('onboarding').classList.remove('hidden'); }
 
     function finishOnboarding() {
-        userProfile.age = Math.max(6, Math.min(95, parseFloat(document.getElementById('ob-age').value) || 24));
+        userProfile.age = getClampedObVal('ob-age', true);
         userProfile.gender = document.getElementById('ob-gender').value;
-        userProfile.height = Math.max(100, Math.min(220, parseFloat(document.getElementById('ob-height').value) || 175));
-        userProfile.weight = Math.max(25, Math.min(180, parseFloat(document.getElementById('ob-weight').value) || 69));
+        userProfile.height = getClampedObVal('ob-height', true);
+        userProfile.weight = getClampedObVal('ob-weight', true);
         mobilityCondition = userProfile.condition;
         try { localStorage.setItem('urban15-profile', JSON.stringify(userProfile)); } catch (_) {}
 
@@ -866,11 +891,12 @@
         return (profileMeta[mobilityCondition] || profileMeta.standard).label;
     }
 
-    function applyProfileAdaptation() {
+    function applyProfileAdaptation(silent = false) {
         document.documentElement.setAttribute('data-profile', mobilityCondition);
         const meta = profileMeta[mobilityCondition] || profileMeta.standard;
         document.getElementById('hdr-prof-icon').className = `fa-solid ${meta.icon}`;
         document.getElementById('hdr-prof-name').innerText = getActiveProfileLabel();
+        if (silent) return;
         if (mobilityCondition === 'blind') {
             toggleVoiceGuide(true);
             speakTR('Görme engelli modu aktif. Kılavuz izli yollar önceliklendirildi.');
@@ -964,18 +990,27 @@
         document.getElementById('btn-report').classList.toggle('danger-on', reportMode);
         document.getElementById('report-banner').classList.toggle('show', reportMode);
         map.getContainer().style.cursor = reportMode ? 'crosshair' : '';
+        if (map3d && map3dReady) map3d.getCanvas().style.cursor = reportMode ? 'crosshair' : '';
         if (reportMode) setMobileView('map');
     }
 
     function openReportModalForCoord(lat, lon) {
         const graph = graphCache[currentCityKey]; if (!graph) return;
         const nodes = graph.nodes, edges = graph.edges, cosL = Math.cos(lat * Math.PI / 180);
+        const px = lon * cosL, py = lat;
         let bestEdge = null, bestD2 = Infinity;
         for (let i = 0; i < edges.length; i++) {
             const e = edges[i], n1 = nodes[e[0]], n2 = nodes[e[1]];
-            const ml = (n1[0] + n2[0]) / 2, mn = (n1[1] + n2[1]) / 2;
-            const d2 = (ml - lat)**2 + ((mn - lon) * cosL)**2;
-            if (d2 < bestD2) { bestD2 = d2; bestEdge = { key: e[0]<e[1]?`${e[0]}_${e[1]}`:`${e[1]}_${e[0]}`, lat:ml, lon:mn }; }
+            const x1 = n1[1] * cosL, y1 = n1[0], x2 = n2[1] * cosL, y2 = n2[0];
+            const dx = x2 - x1, dy = y2 - y1, lenSq = dx * dx + dy * dy;
+            let t = lenSq > 0 ? ((px - x1) * dx + (py - y1) * dy) / lenSq : 0;
+            t = Math.max(0, Math.min(1, t));
+            const projX = x1 + t * dx, projY = y1 + t * dy;
+            const d2 = (px - projX) ** 2 + (py - projY) ** 2;
+            if (d2 < bestD2) {
+                bestD2 = d2;
+                bestEdge = { key: e[0]<e[1]?`${e[0]}_${e[1]}`:`${e[1]}_${e[0]}`, lat:projY, lon:projX/cosL };
+            }
         }
         if (!bestEdge) return;
         pendingReportEdge = bestEdge;
@@ -1090,8 +1125,9 @@
         if (!navMarker) navMarker = L.marker([lat, lon], { icon:L.divIcon({ className:'', html, iconSize:[60,60], iconAnchor:[30,30] }), zIndexOffset:1000 }).addTo(map);
         else { navMarker.setLatLng([lat, lon]); const r = navMarker.getElement()?.querySelector('.nav-puck-rotator'); if (r) r.style.transform = `rotate(${deg.toFixed(1)}deg)`; }
         if (map3d && map3dReady) {
-            if (!navMarker3d) { const w = document.createElement('div'); w.innerHTML = html; navMarker3d = new maplibregl.Marker({ element:w.firstElementChild, anchor:'center' }).setLngLat([lon, lat]).addTo(map3d); }
-            else { navMarker3d.setLngLat([lon, lat]); const r3 = navMarker3d.getElement()?.querySelector('.nav-puck-rotator'); if (r3) r3.style.transform = `rotate(${(deg - map3d.getBearing()).toFixed(1)}deg)`; }
+            const relDeg = deg - map3d.getBearing();
+            if (!navMarker3d) { const w = document.createElement('div'); w.innerHTML = buildNavPuckHtml(relDeg); navMarker3d = new maplibregl.Marker({ element:w.firstElementChild, anchor:'center' }).setLngLat([lon, lat]).addTo(map3d); }
+            else { navMarker3d.setLngLat([lon, lat]); const r3 = navMarker3d.getElement()?.querySelector('.nav-puck-rotator'); if (r3) r3.style.transform = `rotate(${relDeg.toFixed(1)}deg)`; }
         }
         const c = bearingToTurkishCompass(deg);
         document.getElementById('hud-compass').innerText = c.short;
@@ -1212,7 +1248,7 @@
         standardBaseSpeedMs = Math.max(0.45, walkSp);
 
         if (mobilityCondition === 'bicycle') {
-            let bSp = userProfile.bikeType === 'ebike' ? 5.55 : 4.25; // ~20 km/h vs ~15.3 km/h
+            let bSp = userProfile.bikeType === 'ebike' ? 5.55 : 4.25;
             if (activity === 'sedentary') bSp *= 0.88;
             if (activity === 'active') bSp *= 1.14;
             if (age > 55) bSp *= 0.92;
@@ -1328,7 +1364,6 @@
         homeMarker = L.marker(startCoord, { icon:L.divIcon({ className:'', html:buildProfilePinHtml(), iconSize:[40,40], iconAnchor:[20,20] }), zIndexOffset:600 })
             .addTo(map).bindPopup(`<strong>${getActiveProfileLabel()} • Başlangıç</strong><br><small>Rakım: ${startElev.toFixed(1)} m</small>`);
 
-        // Karşılaştırma Modu: Engelsiz Referans Alanı
         let compareHull3D = null, baseAreaKm2 = 0, baseAccessibleCount = 0;
         if (baselineDijkstra) {
             const bh = buildConcaveBandHull(nodes, baselineDijkstra.distTime, limitSec);
@@ -1393,7 +1428,6 @@
             line.on('click', ev => { L.DomEvent.stopPropagation(ev); line.openPopup(ev.latlng); });
         });
 
-        // Kullanıcı Engel Bildirimi Pinleri
         const curUserBars = Object.values(userBarriers[currentCityKey] || {});
         curUserBars.forEach(ub => {
             L.marker([ub.lat, ub.lon], { icon:L.divIcon({ className:'', html:`<div class="user-bar-pin"><i class="fa-solid fa-triangle-exclamation"></i></div>`, iconSize:[26,26], iconAnchor:[13,13] }), zIndexOffset:750 })
@@ -1423,7 +1457,6 @@
 
         const { visibleItems, selectedAccessible } = renderPOIs(graph, limitSec);
 
-        // Karşılaştırma Kutusu Güncelleme
         const cmpBox = document.getElementById('compare-box');
         if (compareMode) {
             cmpBox.classList.add('show');
@@ -1573,9 +1606,20 @@
             }
         };
 
+        const clearElevHover = () => {
+            const cl = document.getElementById('elev-cursor-line');
+            if (cl) { cl.setAttribute('x1', '-10'); cl.setAttribute('x2', '-10'); }
+            infoEl.innerText = `${minE.toFixed(0)}m – ${maxE.toFixed(0)}m`;
+            if (elevHoverMarker) { map.removeLayer(elevHoverMarker); elevHoverMarker = null; }
+            if (elevMarker3d) { elevMarker3d.remove(); elevMarker3d = null; }
+        };
+
         svg.onmousemove = ev => inspectAtClientX(ev.clientX);
         svg.onclick = ev => inspectAtClientX(ev.clientX);
         svg.ontouchmove = ev => { if (ev.touches[0]) inspectAtClientX(ev.touches[0].clientX); };
+        svg.onmouseleave = clearElevHover;
+        svg.ontouchend = clearElevHover;
+        svg.ontouchcancel = clearElevHover;
     }
 
     function getManeuverInfo(d, sc, ns) {
@@ -1627,6 +1671,7 @@
 
         const coordsLonLat = pCoords.map(c => [c[1], c[0]]);
         lastRoute3DData = { coordsLonLat, color:rCol };
+        lastProgress3DCoords = null;
         if (map3d && map3dReady) sync3DRoute();
 
         const isMob = window.innerWidth <= 768;
@@ -1685,7 +1730,7 @@
             lastSpokenStepIdx = aIdx;
             const st = activeRoute.steps[aIdx];
             if (st.maneuver.vibrate) triggerHaptic(st.maneuver.vibrate);
-            speakTR(st.maneuver.text);
+            if (simState.speedMult <= 3 || st.isArrive) speakTR(st.maneuver.text);
         }
     }
 
@@ -1731,7 +1776,8 @@
         for (let i = 0; i < si; i++) dc.push([segs[i].lat2, segs[i].lon2]);
         dc.push([lat, lon]);
         L.polyline(dc, { color:'#059669', weight:5, opacity:0.95, interactive:false }).addTo(progressLayer);
-        if (map3d && map3dReady) map3d.getSource('u15-progress')?.setData({ type:'Feature', geometry:{ type:'LineString', coordinates:dc.map(c => [c[1], c[0]]) } });
+        lastProgress3DCoords = dc.map(c => [c[1], c[0]]);
+        if (map3d && map3dReady) map3d.getSource('u15-progress')?.setData({ type:'Feature', geometry:{ type:'LineString', coordinates:lastProgress3DCoords } });
     }
 
     function showGpsNote(msg) { const el = document.getElementById('gps-note'); if (!msg) { el.style.display='none'; return; } el.innerText = msg; el.style.display = 'block'; }
@@ -1739,22 +1785,57 @@
         if (gpsState.active) { stopLiveGPS(); return; }
         if (!navigator.geolocation) { showGpsNote("GPS desteklenmiyor."); return; }
         stopWalkSimulation(); gpsState.active = true;
-        document.getElementById('btn-live-gps').classList.add('active-gps'); showGpsNote("Konum dinleniyor...");
+        document.getElementById('btn-live-gps').classList.add('active-gps'); showGpsNote("Konum ve pusula dinleniyor...");
+
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            try { await DeviceOrientationEvent.requestPermission(); } catch (_) {}
+        }
+
+        gpsState.compassHandler = (ev) => {
+            if (!gpsState.active) return;
+            let heading = null;
+            if (typeof ev.webkitCompassHeading === 'number') heading = ev.webkitCompassHeading;
+            else if (ev.alpha !== null) heading = (360 - ev.alpha) % 360;
+            if (heading !== null && navMarker) {
+                const p = navMarker.getLatLng();
+                createOrUpdateNavMarker(p.lat, p.lng, heading);
+            }
+        };
+        window.addEventListener('deviceorientation', gpsState.compassHandler, true);
+
         gpsState.watchId = navigator.geolocation.watchPosition(pos => {
             const lat = pos.coords.latitude, lon = pos.coords.longitude;
-            if (map.distance([lat, lon], cityConfig[currentCityKey].center) > 2500) { showGpsNote("Pilot bölge dışındasınız. Demo için Başlat'ı kullanın."); return; }
-            showGpsNote(null); createOrUpdateNavMarker(lat, lon, pos.coords.heading || currentNavBearing);
+            let heading = pos.coords.heading;
+            if ((heading === null || isNaN(heading)) && gpsState.lastCoords) {
+                if (map.distance(gpsState.lastCoords, [lat, lon]) > 2) {
+                    heading = getBearing(gpsState.lastCoords[0], gpsState.lastCoords[1], lat, lon);
+                }
+            }
+            gpsState.lastCoords = [lat, lon];
+
+            if (map.distance([lat, lon], cityConfig[currentCityKey].center) > 2500) {
+                showGpsNote("Pilot bölge dışındasınız. Pusula aktif; demo için Başlat'ı kullanın.");
+                if (heading !== null && !isNaN(heading) && navMarker) {
+                    const p = navMarker.getLatLng();
+                    createOrUpdateNavMarker(p.lat, p.lng, heading);
+                }
+                return;
+            }
+            showGpsNote(null);
+            createOrUpdateNavMarker(lat, lon, (heading !== null && !isNaN(heading)) ? heading : currentNavBearing);
             if (is3DMode && map3d) map3d.panTo([lon, lat]); else map.panTo([lat, lon], { animate:true });
         }, err => { showGpsNote(`GPS alınamadı (${err.message}).`); stopLiveGPS(true); }, { enableHighAccuracy:true, maximumAge:2000, timeout:10000 });
     }
     function stopLiveGPS(keep=false) {
-        gpsState.active = false; if (gpsState.watchId !== null) { navigator.geolocation.clearWatch(gpsState.watchId); gpsState.watchId = null; }
+        gpsState.active = false;
+        if (gpsState.watchId !== null) { navigator.geolocation.clearWatch(gpsState.watchId); gpsState.watchId = null; }
+        if (gpsState.compassHandler) { window.removeEventListener('deviceorientation', gpsState.compassHandler, true); gpsState.compassHandler = null; }
         document.getElementById('btn-live-gps').classList.remove('active-gps'); if (!keep) showGpsNote(null);
     }
 
     function clearSelectedRoute() {
         stopWalkSimulation(); stopLiveGPS(); routeLayer.clearLayers(); progressLayer.clearLayers(); removeNavMarker();
-        activeRoute = null; lastRoute3DData = null; selectedPoiName = null;
+        activeRoute = null; lastRoute3DData = null; lastProgress3DCoords = null; selectedPoiName = null;
         if (map3d && map3dReady) sync3DRoute();
         document.getElementById('route-card').classList.remove('open');
         document.querySelectorAll('.poi-card').forEach(c => c.classList.remove('selected'));
@@ -1776,7 +1857,10 @@
             else {
                 map3d.resize(); map3d.jumpTo({ center:[c.lng, c.lat], zoom:z3d, pitch:0, bearing:0 });
                 setTimeout(() => map3d.easeTo({ pitch:58, bearing:-18, duration:850 }), 40);
-                if (map3dReady) { update3DBaseStyle(); sync3DData(); sync3DRoute(); }
+                if (map3dReady) {
+                    map3d.getCanvas().style.cursor = reportMode ? 'crosshair' : '';
+                    update3DBaseStyle(); sync3DData(); sync3DRoute();
+                }
             }
         } else {
             container.classList.remove('active'); btn.classList.remove('active'); txt.innerText = '3D'; sub.classList.remove('open');
@@ -1837,7 +1921,7 @@
                 const p = e.features?.[0]?.properties; if (!p) return;
                 barrierHoverPopup3d.setLngLat(e.lngLat).setHTML(`<strong style="color:#e11d48;font-size:11.5px;">${p.title}</strong><div style="font-size:10.5px;color:var(--text-muted);">${p.detail} • ${p.len} m</div>`).addTo(map3d);
             });
-            map3d.on('mouseleave', 'u15-barriers-line', () => { map3d.getCanvas().style.cursor = ''; barrierHoverPopup3d.remove(); });
+            map3d.on('mouseleave', 'u15-barriers-line', () => { map3d.getCanvas().style.cursor = reportMode ? 'crosshair' : ''; barrierHoverPopup3d.remove(); });
             map3d.on('click', e => {
                 if (!reportMode && map3d.queryRenderedFeatures(e.point, { layers:['u15-barriers-line'] }).length > 0) return;
                 if (e.originalEvent.target.closest('.maplibregl-marker,.maplibregl-popup')) return;
@@ -1847,7 +1931,9 @@
                 if (navMarker3d) { const r = navMarker3d.getElement()?.querySelector('.nav-puck-rotator'); if (r) r.style.transform = `rotate(${(currentNavBearing - map3d.getBearing()).toFixed(1)}deg)`; }
             });
 
-            map3dReady = true; update3DBaseStyle(); sync3DData(); sync3DRoute();
+            map3dReady = true;
+            map3d.getCanvas().style.cursor = reportMode ? 'crosshair' : '';
+            update3DBaseStyle(); sync3DData(); sync3DRoute();
             map3d.easeTo({ pitch:58, bearing:-18, duration:950 });
         });
     }
@@ -1902,10 +1988,20 @@
     function sync3DRoute() {
         if (!map3d || !map3dReady) return;
         const rs = map3d.getSource('u15-route'), ps = map3d.getSource('u15-progress');
-        if (!lastRoute3DData) { rs?.setData(EMPTY_FC); ps?.setData(EMPTY_FC); return; }
+        if (!lastRoute3DData) {
+            rs?.setData(EMPTY_FC);
+            ps?.setData(EMPTY_FC);
+            if (navMarker3d) { navMarker3d.remove(); navMarker3d = null; }
+            return;
+        }
         rs?.setData({ type:'Feature', geometry:{ type:'LineString', coordinates:lastRoute3DData.coordsLonLat } });
         map3d.setPaintProperty('u15-route-line', 'line-color', lastRoute3DData.color);
-        ps?.setData(EMPTY_FC);
+        ps?.setData(lastProgress3DCoords ? { type:'Feature', geometry:{ type:'LineString', coordinates:lastProgress3DCoords } } : EMPTY_FC);
+        if (navMarker) {
+            const pos = navMarker.getLatLng();
+            if (navMarker3d) { navMarker3d.remove(); navMarker3d = null; }
+            createOrUpdateNavMarker(pos.lat, pos.lng, currentNavBearing);
+        }
     }
 
     /* =====================================================================
@@ -1953,6 +2049,14 @@
             const p = JSON.parse(localStorage.getItem('urban15-profile') || 'null');
             if (p) {
                 Object.assign(userProfile, p);
+                mobilityCondition = profileMeta[userProfile.condition] ? userProfile.condition : 'standard';
+                currentCityKey = cityConfig[userProfile.city] ? userProfile.city : 'besiktas';
+                currentClickLatLng = cityConfig[currentCityKey].center;
+                document.getElementById('city-btn-besiktas').classList.toggle('active', currentCityKey === 'besiktas');
+                document.getElementById('city-btn-sf').classList.toggle('active', currentCityKey === 'sf');
+                map.setView(currentClickLatLng, 15);
+                applyProfileAdaptation(true);
+
                 document.getElementById('ob-age').value = userProfile.age;
                 document.getElementById('ob-gender').value = userProfile.gender;
                 document.getElementById('ob-height').value = userProfile.height;
