@@ -77,6 +77,7 @@ header{height:56px;background:var(--bg-overlay);backdrop-filter:blur(14px);borde
 .hdr-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
 .weather-pill{display:flex;align-items:center;gap:5px;height:32px;padding:0 9px;border-radius:99px;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-secondary);font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .weather-pill.is-wet{background:rgba(2,132,199,.14);border-color:var(--rain);color:var(--rain)}
+.weather-pill.is-sim{border-style:dashed}
 .weather-pill small{font-weight:600;opacity:.88}
 .city-pill-group{display:flex;background:var(--bg-input);padding:2px;border-radius:9px;border:1px solid var(--border-subtle)}
 .city-btn{padding:4px 8px;border-radius:7px;border:none;background:transparent;color:var(--text-muted);font-size:11px;font-weight:700;cursor:pointer}
@@ -103,6 +104,8 @@ header{height:56px;background:var(--bg-overlay);backdrop-filter:blur(14px);borde
 .m-tool-btn.only-3d{display:none}
 .m-tool-btn.only-3d.show{display:flex}
 @keyframes pulseBtn{0%,100%{opacity:1}50%{opacity:.75}}
+.btn-follow-3d{display:none;position:absolute;top:54px;left:14px;z-index:470;height:32px;padding:0 12px;border-radius:99px;background:var(--ink-bg);color:var(--ink-text);border:none;font-size:11px;font-weight:700;cursor:pointer;align-items:center;gap:6px;box-shadow:var(--shadow-md)}
+.btn-follow-3d.show{display:flex}
 .bottom-float-bar{position:absolute;bottom:14px;left:60px;right:370px;z-index:455;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
 .bottom-float-bar>*{pointer-events:auto}
 body.route-open .bottom-float-bar{display:none}
@@ -114,10 +117,24 @@ body.route-open .bottom-float-bar{display:none}
 .lg-dot{width:8px;height:8px;border-radius:50%}
 .report-banner{display:none;position:absolute;top:52px;left:50%;transform:translateX(-50%);z-index:600;background:var(--danger);color:#fff;padding:8px 14px;border-radius:99px;font-size:11.5px;font-weight:700;box-shadow:var(--shadow-lg);white-space:nowrap}
 .report-banner.show{display:flex;align-items:center;gap:8px}
-#report-modal{display:none;position:fixed;inset:0;z-index:2600;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px}
-#report-modal.open{display:flex}
-.rm-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:18px;padding:18px;width:100%;max-width:340px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:10px}
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:2600;background:rgba(0,0,0,.48);align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.rm-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:18px;padding:18px;width:100%;max-width:360px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:10px;max-height:88dvh;overflow-y:auto}
+.rm-card.wide{max-width:540px}
+.rm-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .rm-choice{padding:11px 12px;border-radius:11px;border:1.5px solid var(--border-subtle);background:var(--bg-input);color:var(--text-main);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:left}
+.sim-group{display:flex;flex-direction:column;gap:6px;background:var(--bg-input);padding:10px;border-radius:12px;border:1px solid var(--border-subtle)}
+.sim-group-hdr{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800}
+.sim-group-hdr small{font-family:var(--font-mono);font-size:10px;color:var(--text-muted);font-weight:600}
+.eq-meta{font-size:11px;color:var(--text-muted);background:var(--bg-input);padding:8px 10px;border-radius:10px;border:1px solid var(--border-subtle);line-height:1.45}
+.eq-rows{display:flex;flex-direction:column;gap:7px}
+.eq-row{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
+.eq-row-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;gap:8px}
+.eq-row-name{font-weight:700;display:flex;align-items:center;gap:7px}
+.eq-row-vals{font-family:var(--font-mono);font-size:11.5px;display:flex;align-items:center;gap:8px}
+.eq-bar-bg{height:6px;border-radius:99px;background:var(--bg-pill);overflow:hidden}
+.eq-bar-fill{height:100%;border-radius:99px;transition:width .35s ease}
+.eq-row-sub{display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);font-family:var(--font-mono)}
 .drawer-panel{position:absolute;top:10px;right:10px;bottom:14px;width:352px;z-index:500;background:var(--bg-overlay);backdrop-filter:blur(14px);border:1px solid var(--border-subtle);border-radius:16px;padding:13px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;gap:8px}
 .drawer-handle{display:none;width:40px;height:4px;border-radius:99px;background:var(--border-strong);margin:0 auto 2px}
 .drawer-top{display:flex;justify-content:space-between;align-items:center}
@@ -132,20 +149,23 @@ body.route-open .bottom-float-bar{display:none}
 .chain-chips{display:flex;flex-wrap:wrap;gap:4px}
 .chain-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:99px;background:var(--bg-card);border:1px solid var(--border-subtle);font-size:10px;font-weight:700;color:var(--text-main)}
 .chain-chip button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:10px}
-.chain-acts{display:flex;gap:6px}
-.chain-btn{flex:1;height:28px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-main);font-size:11px;font-weight:700;cursor:pointer}
-.chain-btn.go{background:var(--ink-bg);color:var(--ink-text);border-color:var(--ink-bg);flex:2}
+.chain-acts{display:flex;gap:5px}
+.chain-btn{flex:1;height:28px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-card);color:var(--text-main);font-size:10.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}
+.chain-btn.go{background:var(--ink-bg);color:var(--ink-text);border-color:var(--ink-bg);flex:1.6}
+.chain-btn.opt{background:var(--bg-card);color:var(--primary);border-color:var(--primary-border);flex:1.3}
 .saved-locs{display:flex;gap:6px}
 .loc-btn{flex:1;display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:9px;background:var(--bg-input);border:1px solid var(--border-subtle);color:var(--text-main);font-size:11.5px;font-weight:700;cursor:pointer}
 .loc-btn .loc-go{display:flex;align-items:center;gap:6px;flex:1}
 .loc-btn .loc-save{color:var(--primary);padding:2px 6px;border-radius:6px;font-size:10px;background:var(--primary-soft)}
 .mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .m-stat{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:7px 5px;text-align:center}
+.m-stat.clickable{cursor:pointer;transition:.15s}
+.m-stat.clickable:hover{border-color:var(--primary)}
 .m-stat small{font-size:9px;color:var(--text-muted);font-weight:700;text-transform:uppercase;display:block}
 .m-stat strong{font-size:13.5px;font-family:var(--font-mono);color:var(--primary);display:block;margin-top:2px}
 .compare-box{display:none;padding:8px 10px;border-radius:10px;background:var(--primary-soft);border:1px solid var(--primary-border);font-size:11px;line-height:1.45}
 .compare-box.show{display:block}
-.barrier-note{font-size:11px;font-weight:600;padding:7px 9px;border-radius:9px;background:var(--bg-input);border:1px solid var(--border-subtle);line-height:1.35;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.barrier-note{font-size:11px;font-weight:600;padding:7px 9px;border-radius:9px;background:var(--bg-input);border:1px solid var(--border-subtle);line-height:1.38;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .clear-rep-btn{display:none;border:none;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;cursor:pointer;flex-shrink:0}
 .search-wrap{position:relative}
 .search-wrap i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:12px}
@@ -177,10 +197,17 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
 .chain-add-btn.added{background:var(--primary);color:#fff;border-color:var(--primary)}
 .fav-star{background:none;border:none;color:var(--border-strong);font-size:13px;cursor:pointer;padding:2px}
 .fav-star.on{color:#f59e0b}
-.route-card{position:absolute;bottom:14px;left:60px;width:385px;max-height:470px;z-index:520;background:var(--bg-overlay);backdrop-filter:blur(14px);border:1.5px solid var(--border-strong);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-lg);display:none;flex-direction:column;gap:8px}
+.route-card{position:absolute;bottom:14px;left:60px;width:392px;max-height:510px;z-index:520;background:var(--bg-overlay);backdrop-filter:blur(14px);border:1.5px solid var(--border-strong);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-lg);display:none;flex-direction:column;gap:8px}
 .route-card.open{display:flex}
 .rc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .rc-close{width:28px;height:28px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-input);color:var(--text-muted);cursor:pointer;flex-shrink:0}
+.route-mode-row{display:none;grid-template-columns:1fr 1fr;gap:6px}
+.route-mode-row.show{display:grid}
+.rmode-btn{padding:6px 8px;border-radius:9px;border:1.5px solid var(--border-subtle);background:var(--bg-input);color:var(--text-secondary);cursor:pointer;text-align:left;transition:.15s;display:flex;flex-direction:column;gap:1px}
+.rmode-btn.active{background:var(--primary-soft);border-color:var(--primary);color:var(--text-main)}
+.rmode-btn strong{font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px}
+.rmode-btn small{font-family:var(--font-mono);font-size:9.5px;color:var(--text-muted)}
+.rmode-btn.active small{color:var(--primary)}
 .rc-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .rc-m{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:8px;padding:5px 4px;text-align:center}
 .rc-m small{font-size:8.5px;color:var(--text-muted);display:block;font-weight:700;text-transform:uppercase}
@@ -211,6 +238,7 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
 .custom-poi-icon.limited{border-color:#9333ea;box-shadow:0 0 0 2.5px rgba(147,51,234,.45)}
 .custom-poi-icon.blocked{opacity:.7;border-color:#e11d48;box-shadow:0 0 0 2.5px rgba(225,29,72,.5)}
 .user-bar-pin{width:26px;height:26px;border-radius:50%;background:#e11d48;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;box-shadow:0 2px 8px rgba(225,29,72,.55);cursor:pointer}
+.chain-stop-pin{width:26px;height:26px;border-radius:50%;background:#18181b;color:#fff;border:2.5px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12px;font-weight:800;box-shadow:0 3px 9px rgba(0,0,0,.48)}
 .nav-puck-wrap{position:relative;width:60px;height:60px;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .nav-puck-rotator{position:absolute;inset:0;transform-origin:50% 50%}
 .nav-puck-center{width:28px;height:28px;border-radius:50%;background:#18181b;border:2.5px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:2}
@@ -231,12 +259,13 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
   .quick-bar{top:8px;left:8px;right:8px}
   .map-tools-stack{top:48px;right:8px;gap:5px}
   .m-tool-btn{width:35px;height:35px;font-size:13px;border-radius:10px}
+  .btn-follow-3d{top:48px;left:8px}
   .bottom-float-bar{bottom:10px;left:8px;right:8px;flex-direction:column;align-items:flex-start;gap:6px}
   .map-legend{font-size:9.5px;padding:4px 9px;gap:7px}
   .drawer-panel{position:fixed;top:auto;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));width:100%;height:76dvh;border-radius:20px 20px 0 0;border-bottom:none;transform:translateY(115%);transition:transform .26s cubic-bezier(.22,1,.36,1);z-index:900}
   .drawer-panel.mobile-open{transform:translateY(0)}
   .drawer-handle,.drawer-close-mob{display:flex;align-items:center;justify-content:center}
-  .route-card{left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;max-height:52dvh;z-index:860;padding:10px 12px;gap:7px}
+  .route-card{left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));width:auto;max-height:58dvh;z-index:860;padding:10px 12px;gap:7px}
   .steps-list{max-height:90px}
   .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:calc(58px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg-overlay);backdrop-filter:blur(14px);border-top:1px solid var(--border-subtle);z-index:1000}
   .m-nav-btn{flex:1;background:transparent;border:none;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-family:var(--font-sans);font-size:11px;font-weight:700;cursor:pointer;position:relative}
@@ -251,7 +280,8 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
 <div id="cors-banner"></div>
 <div id="toast"></div>
 
-<div id="report-modal">
+<!-- Engel Bildirimi Modal -->
+<div id="report-modal" class="modal-backdrop">
   <div class="rm-card">
     <div style="font-size:14px;font-weight:800;"><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);"></i> <span data-i18n="repTitle">Sokak Engeli Bildir</span></div>
     <div style="font-size:11.5px;color:var(--text-muted);" data-i18n="repDesc">Seçtiğiniz sokak geçici olarak kapatılacak ve rotalar etrafından çizilecektir.</div>
@@ -259,6 +289,50 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
     <button class="rm-choice" onclick="confirmUserBarrier('parking')"><i class="fa-solid fa-car-burst" style="color:var(--danger);"></i> <span data-i18n="repOpt2">Kaldırıma Araç Parkı</span></button>
     <button class="rm-choice" onclick="confirmUserBarrier('surface')"><i class="fa-solid fa-elevator" style="color:var(--tactile);"></i> <span data-i18n="repOpt3">Bozuk Zemin / Asansör Arızası</span></button>
     <button class="ob-btn" style="height:38px;" onclick="closeReportModal()" data-i18n="cancel">Vazgeç</button>
+  </div>
+</div>
+
+<!-- Canlı + Simülasyon Ortam Kontrol Modalı (Hava & Gece) -->
+<div id="env-modal" class="modal-backdrop">
+  <div class="rm-card">
+    <div class="rm-hdr">
+      <div style="font-size:14px;font-weight:800;"><i class="fa-solid fa-sliders" style="color:var(--primary);"></i> <span data-i18n="envTitle">Hava & Zaman Simülatörü</span></div>
+      <button class="rc-close" onclick="closeEnvModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div style="font-size:11px;color:var(--text-muted);" data-i18n="envDesc">Varsayılan olarak canlı hava API ve şehir yerel saati kullanılır. Demo veya test için manuel senaryo seçebilirsiniz.</div>
+    <div class="sim-group">
+      <div class="sim-group-hdr"><span><i class="fa-solid fa-cloud-rain" style="color:var(--rain);"></i> <span data-i18n="envWeather">Zemin & Hava Durumu</span></span><small id="env-live-weather">—</small></div>
+      <div class="ob-pill-row" id="env-weather-pills">
+        <button class="ob-pill selected" data-val="auto" onclick="setWeatherOverride('auto')" data-i18n="envAuto">Otomatik</button>
+        <button class="ob-pill" data-val="dry" onclick="setWeatherOverride('dry')" data-i18n="envDry">Kuru</button>
+        <button class="ob-pill" data-val="wet" onclick="setWeatherOverride('wet')" data-i18n="envWet">Yağmurlu</button>
+      </div>
+    </div>
+    <div class="sim-group">
+      <div class="sim-group-hdr"><span><i class="fa-solid fa-shield-halved" style="color:var(--night);"></i> <span data-i18n="envTime">Gece Güvenli Rota</span></span><small id="env-live-time">—</small></div>
+      <div class="ob-pill-row" id="env-night-pills">
+        <button class="ob-pill selected" data-val="auto" onclick="setNightOverride('auto')" data-i18n="envAuto">Otomatik</button>
+        <button class="ob-pill" data-val="day" onclick="setNightOverride('day')" data-i18n="envDay">Gündüz</button>
+        <button class="ob-pill" data-val="night" onclick="setNightOverride('night')" data-i18n="envNight">Gece 22:00</button>
+      </div>
+    </div>
+    <button class="ob-btn primary" style="height:40px;" onclick="closeEnvModal()" data-i18n="done">Tamam</button>
+  </div>
+</div>
+
+<!-- 6 Profil Kentsel Adalet Karnesi Modalı -->
+<div id="equity-modal" class="modal-backdrop">
+  <div class="rm-card wide">
+    <div class="rm-hdr">
+      <div style="font-size:15px;font-weight:800;"><i class="fa-solid fa-chart-column" style="color:var(--primary);"></i> <span data-i18n="eqTitle">Kentsel Adalet Karnesi</span></div>
+      <button class="rc-close" onclick="closeEquityModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="eq-meta" id="eq-meta">—</div>
+    <div class="eq-rows" id="eq-rows"></div>
+    <div class="ob-actions">
+      <button class="ob-btn" style="height:38px;font-size:12px;" onclick="exportEquityReport('csv')"><i class="fa-solid fa-file-csv"></i> <span data-i18n="expCsv">CSV İndir</span></button>
+      <button class="ob-btn primary" style="height:38px;font-size:12px;" onclick="exportEquityReport('json')"><i class="fa-solid fa-file-code"></i> <span data-i18n="expJson">JSON İndir</span></button>
+    </div>
   </div>
 </div>
 
@@ -326,7 +400,7 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
     <button class="profile-chip" onclick="openOnboarding()"><i class="fa-solid fa-person-walking" id="hdr-prof-icon"></i><span id="hdr-prof-name">Engelsiz</span><small id="hdr-prof-speed">4.9 km/sa</small></button>
   </div>
   <div class="hdr-right">
-    <button class="weather-pill" id="weather-badge" onclick="showWeatherDetail()"><i class="fa-solid fa-cloud-sun" id="weather-icon"></i><span id="weather-temp">--°</span><small id="weather-label">Hava</small></button>
+    <button class="weather-pill" id="weather-badge" onclick="openEnvModal()" title="Hava & Simülasyon"><i class="fa-solid fa-cloud-sun" id="weather-icon"></i><span id="weather-temp">--°</span><small id="weather-label">Hava</small></button>
     <div class="city-pill-group"><button class="city-btn active" id="city-btn-besiktas" onclick="switchLocation('besiktas')">BJK</button><button class="city-btn" id="city-btn-sf" onclick="switchLocation('sf')">SF</button></div>
     <button class="icon-btn" id="btn-lang" onclick="toggleLang()" title="TR / EN">EN</button>
     <button class="icon-btn" id="btn-toggle-3d" onclick="toggle3DView()" title="2D / 3D"><i class="fa-solid fa-cubes"></i><span id="btn-3d-text">3D</span></button>
@@ -341,19 +415,22 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
     <div class="quick-bar" id="category-filters"></div>
     <div class="report-banner" id="report-banner"><i class="fa-solid fa-hand-pointer"></i> <span data-i18n="tapStreet">Kapatılacak sokağa dokunun</span> <button style="background:rgba(255,255,255,.22);border:none;color:#fff;padding:2px 8px;border-radius:99px;font-weight:700;cursor:pointer;" onclick="toggleReportMode(false)" data-i18n="cancel">İptal</button></div>
 
+    <button class="btn-follow-3d" id="btn-follow-3d" onclick="resume3DFollow()"><i class="fa-solid fa-location-crosshairs"></i> <span data-i18n="followCam">Kamerayı Takip Et</span></button>
+
     <div class="map-tools-stack">
       <button class="m-tool-btn" onclick="recenterToStart()" title="Başlangıca Dön / Recenter"><i class="fa-solid fa-crosshairs"></i></button>
       <button class="m-tool-btn" onclick="cycleMapStyle()" title="Harita Altlığı / Map Style"><i class="fa-solid fa-layer-group"></i></button>
       <button class="m-tool-btn only-3d" id="btn-3d-rotate" onclick="rotate3DCamera()" title="3D Döndür / Rotate"><i class="fa-solid fa-rotate-right"></i></button>
-      <button class="m-tool-btn" id="btn-night-safe" onclick="showNightSafeInfo()" title="Otomatik Gece/Gündüz Güvenli Rota"><i class="fa-solid fa-shield-halved"></i></button>
+      <button class="m-tool-btn" id="btn-night-safe" onclick="openEnvModal()" title="Gece / Hava Simülatörü"><i class="fa-solid fa-shield-halved"></i></button>
+      <button class="m-tool-btn" id="btn-equity-report" onclick="openEquityReport()" title="6 Profil Adalet Karnesi / Equity Report"><i class="fa-solid fa-chart-column"></i></button>
       <button class="m-tool-btn" id="btn-compare" onclick="toggleCompareMode()" title="Karşılaştır / Compare"><i class="fa-solid fa-scale-balanced"></i></button>
       <button class="m-tool-btn" id="btn-report" onclick="toggleReportMode()" title="Engel Bildir / Report Barrier"><i class="fa-solid fa-triangle-exclamation"></i></button>
       <button class="m-tool-btn" id="btn-voice" onclick="toggleVoiceGuide()" title="Sesli Rehber / Voice"><i class="fa-solid fa-volume-xmark" id="voice-icon"></i></button>
     </div>
 
     <div class="bottom-float-bar">
-      <div class="time-strip" id="time-pills-bar"><button class="t-btn" onclick="setTime(5,this)">5m</button><button class="t-btn" onclick="setTime(10,this)">10m</button><button class="t-btn active" onclick="setTime(15,this)">15m</button><button class="t-btn" onclick="setTime(20,this)">20m</button></div>
-      <div class="map-legend"><div class="lg-i"><span class="lg-dot" style="background:#0d9488;"></span>5m</div><div class="lg-i"><span class="lg-dot" style="background:#0284c7;"></span>10m</div><div class="lg-i"><span class="lg-dot" style="background:#4f46e5;"></span>15m+</div><div class="lg-i"><span class="lg-dot" style="background:#9333ea;"></span><span data-i18n="lgTac">Kılavuz</span></div><div class="lg-i"><span class="lg-dot" style="background:#e11d48;"></span><span data-i18n="lgBar">Engel</span></div></div>
+      <div class="time-strip" id="time-pills-bar"><button class="t-btn" data-min="5" onclick="setTime(5,this)">5 dk</button><button class="t-btn" data-min="10" onclick="setTime(10,this)">10 dk</button><button class="t-btn active" data-min="15" onclick="setTime(15,this)">15 dk</button><button class="t-btn" data-min="20" onclick="setTime(20,this)">20 dk</button></div>
+      <div class="map-legend"><div class="lg-i"><span class="lg-dot" style="background:#0d9488;"></span><span id="lg-t1">5 dk</span></div><div class="lg-i"><span class="lg-dot" style="background:#0284c7;"></span><span id="lg-t2">10 dk</span></div><div class="lg-i"><span class="lg-dot" style="background:#4f46e5;"></span><span id="lg-t3">15+ dk</span></div><div class="lg-i"><span class="lg-dot" style="background:#9333ea;"></span><span data-i18n="lgTac">Kılavuz</span></div><div class="lg-i"><span class="lg-dot" style="background:#e11d48;"></span><span data-i18n="lgBar">Engel</span></div></div>
     </div>
   </div>
 
@@ -362,6 +439,19 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
       <div style="min-width:0;"><div style="font-size:10px;color:var(--primary);font-weight:800;text-transform:uppercase;" id="rc-cat">ROTA</div><div style="font-size:13px;font-weight:800;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="rc-name">—</div></div>
       <button class="rc-close" onclick="clearSelectedRoute()"><i class="fa-solid fa-xmark"></i></button>
     </div>
+
+    <!-- İkili Rota Seçici: En Hızlı vs En Düz / Konforlu -->
+    <div class="route-mode-row" id="route-mode-row">
+      <button class="rmode-btn active" id="rmode-fastest" onclick="switchRouteMode('fastest')">
+        <strong><i class="fa-solid fa-bolt"></i> <span data-i18n="rFastest">En Hızlı</span></strong>
+        <small id="rmode-fastest-meta">—</small>
+      </button>
+      <button class="rmode-btn" id="rmode-flat" onclick="switchRouteMode('flat')">
+        <strong><i class="fa-solid fa-feather"></i> <span data-i18n="rFlat">En Düz / Konforlu</span></strong>
+        <small id="rmode-flat-meta">—</small>
+      </button>
+    </div>
+
     <div id="route-warn-banner" style="display:none;font-size:10.5px;padding:6px 8px;border-radius:8px;background:rgba(126,34,206,.12);color:var(--tactile);font-weight:600;"></div>
     <div class="rc-metrics">
       <div class="rc-m"><small data-i18n="mDist">Mesafe</small><b id="rc-dist">—</b></div>
@@ -396,7 +486,8 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
       <div class="chain-top"><span><i class="fa-solid fa-route"></i> <span data-i18n="chainTitle">Zincirleme Rota</span></span><span id="chain-count">0/5</span></div>
       <div class="chain-chips" id="chain-chips"></div>
       <div class="chain-acts">
-        <button class="chain-btn go" onclick="drawChainedRoute()"><i class="fa-solid fa-play"></i> <span data-i18n="chainGo">Zincir Rotayı Çiz</span></button>
+        <button class="chain-btn go" onclick="drawChainedRoute()"><i class="fa-solid fa-play"></i> <span data-i18n="chainGo">Çiz</span></button>
+        <button class="chain-btn opt" onclick="optimizeChainOrder()" title="En kısa ziyaret sırasını otomatik belirle"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="chainOpt">Optimize</span></button>
         <button class="chain-btn" onclick="clearChain()" data-i18n="clear">Temizle</button>
       </div>
     </div>
@@ -407,7 +498,7 @@ details.tech-box summary{font-size:10.5px;font-weight:700;color:var(--text-muted
     </div>
     <div class="mini-stats">
       <div class="m-stat"><small data-i18n="stAcc">Erişilebilir</small><strong id="stat-poi-count" style="color:var(--accent);">0/0</strong></div>
-      <div class="m-stat"><small data-i18n="stEq">Adalet Skoru</small><strong id="stat-equity-score">%0</strong></div>
+      <div class="m-stat clickable" onclick="openEquityReport()" title="6 Profil Adalet Karnesini Aç"><small data-i18n="stEq">Adalet Skoru</small><strong id="stat-equity-score">%0</strong></div>
       <div class="m-stat"><small data-i18n="stArea">Alan</small><strong id="stat-area">—</strong></div>
     </div>
     <div class="compare-box" id="compare-box"></div>
@@ -460,13 +551,23 @@ const I18N = {
     age:'Yaş',gender:'Cinsiyet',male:'Erkek',female:'Kadın',height:'Boy (cm)',weight:'Kilo (kg)',pace:'Hareket Temposu',paceLow:'Sakin',paceMid:'Orta',paceHigh:'Hızlı',region:'Başlangıç Bölgesi',
     repTitle:'Sokak Engeli Bildir',repDesc:'Seçtiğiniz sokak geçici olarak kapatılacak ve rotalar etrafından çizilecektir.',
     repOpt1:'İnşaat / Yol Çalışması',repOpt2:'Kaldırıma Araç Parkı',repOpt3:'Bozuk Zemin / Asansör Arızası',cancel:'Vazgeç',tapStreet:'Kapatılacak sokağa dokunun',
+    envTitle:'Hava & Zaman Simülatörü',envDesc:'Varsayılan olarak canlı hava API ve şehir yerel saati kullanılır. Demo veya test için manuel senaryo seçebilirsiniz.',
+    envWeather:'Zemin & Hava Durumu',envTime:'Gece Güvenli Rota',envAuto:'Otomatik',envDry:'Kuru',envWet:'Yağmurlu',envDay:'Gündüz',envNight:'Gece 22:00',done:'Tamam',
+    eqTitle:'6 Profil Kentsel Adalet Karnesi',expCsv:'CSV İndir',expJson:'JSON İndir',
+    rFastest:'En Hızlı',rFlat:'En Düz / Konforlu',sameRoute:'Aynı rota',
+    followCam:'Kamerayı Takip Et',
     lgTac:'Kılavuz',lgBar:'Engel',mDist:'Mesafe',mTime:'Süre',mClimb:'Tırmanış',mSlope:'Maks. Eğim',elevTitle:'Yükseklik & Eğim',play:'Başlat',pause:'Duraklat',
-    nearby:'Yakındaki Yerler',chainTitle:'Zincirleme Rota',chainGo:'Zincir Rotayı Çiz',clear:'Temizle',save:'Kaydet',home:'Evim',work:'İşim',
+    nearby:'Yakındaki Yerler',chainTitle:'Zincirleme Rota',chainGo:'Çiz',chainOpt:'Optimize',clear:'Temizle',save:'Kaydet',home:'Evim',work:'İşim',
     stAcc:'Erişilebilir',stEq:'Adalet Skoru',stArea:'Alan',techHdr:'Teknik CBS & Enerji',tNet:'Sokak Ağı',tElev:'Rakım',tGrade:'Ort. Eğim',tKcal:'Enerji',
     favs:'Favoriler',onlyAcc:'Sadece erişilebilir',navMap:'Harita',navPlaces:'Yerler',navProf:'Profilim',searchPh:'Yer ara (eczane, park, hastane...)',
     cat_pharmacy:'Eczane',cat_hospital:'Hastane',cat_food:'Yeme-İçme',cat_park:'Park',cat_market:'Market',cat_transit:'Durak',
     accessible:'Erişilebilir',limited:'Refakatçi',blocked:'Engelli',outside:'Süre dışı',closed:'Kapalı',nightTag:'Gece Güvenli',
-    resume:'Devam Et',stepsLbl:'Adım Adım Yol Tarifi',stepUnit:'adım',arrive:'hedefine ulaştınız',stopLbl:'Durak',minUnit:'dk'
+    resume:'Devam Et',stepsLbl:'Adım Adım Yol Tarifi',stepUnit:'adım',arrive:'hedefine ulaştınız',stopLbl:'Durak',minUnit:'dk',speedUnit:'km/sa',
+    mapTopo:'Topoğrafik',mapDark:'Koyu Harita',mapSat:'Uydu Görüntüsü',map3dArch:'3D: Mimari',map3dSat:'3D: Uydu',
+    gpsNa:'Tarayıcı GPS desteklemiyor',gpsWait:'Konum ve pusula dinleniyor...',gpsOut:'Pilot bölge dışındasınız. Pusula aktif; demo için Başlat\'ı kullanın.',
+    chainOptDone:'Durak sırası en kısa rotaya göre optimize edildi',chainNeed2:'Optimizasyon için en az 2 durak ekleyin',
+    bStairs:'Merdivenli yol',bSteep:'Çok dik yokuş',bBoth:'Merdiven + dik yokuş',bBlindStairs:'Kılavuz izsiz merdiven',bUser:'Bildirilen engel',
+    stairsPl:'merdivenli sokak',steepPl:'dik yokuş',closedWord:'kapalı',allOpen:'Tüm sokaklar kullanıma açık'
   },
   en:{
     subTitle:'Inclusive Urban Mobility GIS',obH1:'How do you get around?',obP1:'Routes, safe slope limits, and UI adapt automatically to your profile.',
@@ -478,16 +579,34 @@ const I18N = {
     age:'Age',gender:'Gender',male:'Male',female:'Female',height:'Height (cm)',weight:'Weight (kg)',pace:'Activity Pace',paceLow:'Relaxed',paceMid:'Moderate',paceHigh:'Brisk',region:'Starting District',
     repTitle:'Report Street Barrier',repDesc:'Selected street will be closed temporarily and routes will detour around it.',
     repOpt1:'Construction / Roadwork',repOpt2:'Blocked Sidewalk / Parking',repOpt3:'Damaged Surface / Broken Lift',cancel:'Cancel',tapStreet:'Tap a street to close',
+    envTitle:'Weather & Time Simulator',envDesc:'Uses live weather API and city local time by default. Override manually for demos or scenario testing.',
+    envWeather:'Surface & Weather',envTime:'Night Safe Routing',envAuto:'Auto',envDry:'Dry',envWet:'Rainy',envDay:'Day',envNight:'Night 22:00',done:'Done',
+    eqTitle:'6-Profile Urban Equity Report',expCsv:'Download CSV',expJson:'Download JSON',
+    rFastest:'Fastest',rFlat:'Flattest / Comfort',sameRoute:'Same path',
+    followCam:'Follow Camera',
     lgTac:'Tactile',lgBar:'Barrier',mDist:'Distance',mTime:'Time',mClimb:'Climb',mSlope:'Max Slope',elevTitle:'Elevation & Slope',play:'Start',pause:'Pause',
-    nearby:'Nearby Places',chainTitle:'Multi-Stop Route',chainGo:'Draw Chained Route',clear:'Clear',save:'Save',home:'Home',work:'Work',
+    nearby:'Nearby Places',chainTitle:'Multi-Stop Route',chainGo:'Draw',chainOpt:'Optimize',clear:'Clear',save:'Save',home:'Home',work:'Work',
     stAcc:'Accessible',stEq:'Equity Score',stArea:'Area',techHdr:'Technical GIS & Energy',tNet:'Street Net',tElev:'Elevation',tGrade:'Avg Slope',tKcal:'Energy',
     favs:'Favorites',onlyAcc:'Accessible only',navMap:'Map',navPlaces:'Places',navProf:'Profile',searchPh:'Search places (pharmacy, park...)',
     cat_pharmacy:'Pharmacy',cat_hospital:'Hospital',cat_food:'Food',cat_park:'Park',cat_market:'Market',cat_transit:'Transit',
     accessible:'Accessible',limited:'Escort advised',blocked:'Blocked',outside:'Out of range',closed:'Closed',nightTag:'Night Safe',
-    resume:'Resume',stepsLbl:'Turn-by-Turn Directions',stepUnit:'steps',arrive:'arrived',stopLbl:'Stop',minUnit:'min'
+    resume:'Resume',stepsLbl:'Turn-by-Turn Directions',stepUnit:'steps',arrive:'arrived',stopLbl:'Stop',minUnit:'min',speedUnit:'km/h',
+    mapTopo:'Topographic',mapDark:'Dark Map',mapSat:'Satellite',map3dArch:'3D: Architectural',map3dSat:'3D: Satellite',
+    gpsNa:'GPS not supported by browser',gpsWait:'Listening for GPS & compass...',gpsOut:'Outside pilot area. Compass active; use Start for demo.',
+    chainOptDone:'Stop order optimized for shortest travel time',chainNeed2:'Add at least 2 stops to optimize',
+    bStairs:'Stairs blocked',bSteep:'Steep grade',bBoth:'Stairs + steep',bBlindStairs:'Untactiled stairs',bUser:'Reported barrier',
+    stairsPl:'stairways',steepPl:'steep slopes',closedWord:'closed',allOpen:'All streets open'
   }
 };
 const t = k => (I18N[currentLang] && I18N[currentLang][k]) || I18N.tr[k] || k;
+
+function updateTimeUnitLabels(){
+  const u = currentLang === 'en' ? 'm' : ' dk';
+  document.querySelectorAll('#time-pills-bar .t-btn').forEach(b => { b.innerText = `${b.dataset.min}${u}`; });
+  $('lg-t1').innerText = `5${u}`;
+  $('lg-t2').innerText = `10${u}`;
+  $('lg-t3').innerText = `15+${u}`;
+}
 
 function applyLanguage(lang){
   currentLang = lang === 'en' ? 'en' : 'tr';
@@ -496,11 +615,19 @@ function applyLanguage(lang){
   $('btn-lang').innerText = opp; $('ob-lang-btn').innerText = opp;
   document.querySelectorAll('[data-i18n]').forEach(el => { el.innerText = t(el.dataset.i18n); });
   $('poi-search').placeholder = t('searchPh');
+  updateTimeUnitLabels();
   applyProfileAdaptation(true);
   updateSavedLocLabels();
   renderChainUI();
+  refreshWeatherUI();
+  updateEnvModalMeta();
+  $('hdr-prof-speed').innerText = `${(baseSpeedMs * 3.6).toFixed(1)} ${t('speedUnit')}`;
   if(lastDijkstra) renderCurrentAnalysis();
   else renderCategoryChips();
+  if(activeRoute){
+    if(activeRoute.isChain) drawChainedRoute();
+    else if(activeRoute.item) drawRealDijkstraRoute(activeRoute.item, activeRouteMode);
+  }
   if($('ob-quick-resume').classList.contains('show')) $('ob-quick-text').innerText = `${t('resume')}: ${getActiveProfileLabel(userProfile.condition)} • ${cityConfig[currentCityKey].name}`;
 }
 function toggleLang(){
@@ -575,20 +702,23 @@ const cityConfig={
 const FIELD_LIMITS={'ob-age':{min:6,max:95,def:24,maxLen:2,key:'age',unit:''},'ob-height':{min:100,max:220,def:175,maxLen:3,key:'height',unit:'cm'},'ob-weight':{min:25,max:180,def:69,maxLen:3,key:'weight',unit:'kg'}};
 const userProfile={condition:'standard',wheelchairType:'manual',bikeType:'city',age:24,gender:'male',height:175,weight:69,activity:'moderate',city:'besiktas'};
 const graphCache={}, weatherCache={};
+let rawWeather={temp:null,code:0,precip:0};
 let currentWeather={temp:null,text:'--',icon:'fa-cloud-sun',isWet:false};
+let weatherOverride='auto', nightOverride='auto';
 let currentCityKey='besiktas', currentClickLatLng=cityConfig.besiktas.center, currentStartNode=0;
 let targetMinutes=15, mobilityCondition='standard', baseSpeedMs=1.35, standardBaseSpeedMs=1.35;
 let wetMode=false, nightSafeMode=false, compareMode=false, reportMode=false, pendingReportEdge=null;
-let lastDijkstra=null, baselineDijkstra=null, lastEnrichedPois=[], selectedPoiName=null, activeRoute=null;
-let routeStops=[];
+let lastDijkstra=null, flatDijkstra=null, baselineDijkstra=null, lastEnrichedPois=[], selectedPoiName=null, activeRoute=null, activeRouteMode='fastest';
+let lastEquityReport=null;
+let routeStops=[], activeChainStops=[];
 let userBarriers={besiktas:{},sf:{}}, savedLocations={besiktas:{},sf:{}}, favPois=new Set();
 let is3DMode=false, map3d=null, map3dReady=false, mode3DStyle='arch', base2DIdx=0, follow3DCam=true;
-let homeMarker3d=null, navMarker3d=null, elevMarker3d=null, poiMarkers3d=[], userBarMarkers3d=[], barrierHoverPopup3d=null;
+let homeMarker3d=null, navMarker3d=null, elevMarker3d=null, poiMarkers3d=[], userBarMarkers3d=[], stopMarkers3d=[], barrierHoverPopup3d=null;
 let lastRender3DData=null, lastRoute3DData=null, lastProgress3DCoords=null;
-let simState={running:false,rafId:null,lastTs:0,elapsedSimSec:0,speedMult:6,speeds:[1,3,6,12]};
+let simState={running:false,rafId:null,lastTs:0,elapsedSimSec:0,speedMult:6,speeds:[1,3,6,12],announcedStops:new Set()};
 let gpsState={active:false,watchId:null,lastCoords:null,compassHandler:null};
 
-/* ===================== OTOMATİK GECE/GÜNDÜZ GÜVENLİ ROTA ===================== */
+/* ===================== CANLI + SİMÜLASYON ORTAM KONTROLÜ (HAVA & GECE) ===================== */
 function getCityLocalHour(cityKey){
   try{
     const tz=cityConfig[cityKey]?.tz;
@@ -597,19 +727,42 @@ function getCityLocalHour(cityKey){
   }catch(_){return new Date().getHours();}
 }
 function syncAutoNightSafe(cityKey=currentCityKey,triggerRecalc=true){
-  const h=getCityLocalHour(cityKey), isNight=(h>=20||h<6), changed=(nightSafeMode!==isNight);
-  nightSafeMode=isNight;
+  const h=getCityLocalHour(cityKey);
+  const autoNight=(h>=20||h<6);
+  const nextNight = nightOverride==='auto' ? autoNight : (nightOverride==='night');
+  const changed=(nightSafeMode!==nextNight);
+  nightSafeMode=nextNight;
   $('btn-night-safe').classList.toggle('night-on',nightSafeMode);
+  updateEnvModalMeta();
   if(changed&&triggerRecalc){clearSelectedRoute();runNetworkAnalysis();}
 }
-function showNightSafeInfo(){
-  const h=getCityLocalHour(currentCityKey), city=cityConfig[currentCityKey].name;
-  showToast(nightSafeMode
-    ?(currentLang==='en'?`${city} (${h}:00) — Night Safe Route auto-active`:`${city} (${h}:00) — Gece Güvenli Rota otomatik aktif`)
-    :(currentLang==='en'?`${city} (${h}:00) — Day Mode active (Night mode at 20:00)`:`${city} (${h}:00) — Gündüz Modu aktif (Gece modu 20:00'de otomatik açılır)`));
+function openEnvModal(){
+  updateEnvModalMeta();
+  $('env-modal').classList.add('open');
+}
+function closeEnvModal(){ $('env-modal').classList.remove('open'); }
+function updateEnvModalMeta(){
+  const h=getCityLocalHour(currentCityKey);
+  const wDecoded=decodeWMO(rawWeather.code,rawWeather.precip);
+  const tempTxt=rawWeather.temp!==null?`${Math.round(rawWeather.temp)}°C `:'';
+  $('env-live-weather').innerText=`API: ${tempTxt}${wDecoded.text}`;
+  $('env-live-time').innerText=`${cityConfig[currentCityKey].name}: ${String(h).padStart(2,'0')}:00`;
+  document.querySelectorAll('#env-weather-pills .ob-pill').forEach(b=>b.classList.toggle('selected',b.dataset.val===weatherOverride));
+  document.querySelectorAll('#env-night-pills .ob-pill').forEach(b=>b.classList.toggle('selected',b.dataset.val===nightOverride));
+}
+function setWeatherOverride(mode){
+  weatherOverride=mode;
+  refreshWeatherUI(true);
+  updateEnvModalMeta();
+  triggerHaptic(25);
+}
+function setNightOverride(mode){
+  nightOverride=mode;
+  syncAutoNightSafe(currentCityKey,true);
+  triggerHaptic(25);
 }
 
-/* ===================== ZİNCİRLEME ROTA ===================== */
+/* ===================== ZİNCİRLEME ROTA + OPTİMİZASYON + NUMARALI PİNLER ===================== */
 function toggleStopInChain(poiName, ev){
   ev.stopPropagation();
   const idx = routeStops.indexOf(poiName);
@@ -624,10 +777,55 @@ function renderChainUI(){
   const box = $('chain-box'), chips = $('chain-chips');
   if(!routeStops.length){ box.classList.remove('show'); return; }
   box.classList.add('show'); $('chain-count').innerText = `${routeStops.length}/5`;
-  chips.innerHTML = routeStops.map((n, i) => `<span class="chain-chip">${i+1}. ${n.slice(0,16)}${n.length>16?'…':''}<button onclick="removeStopFromChain(${i})">×</button></span>`).join('');
+  chips.innerHTML = routeStops.map((n, i) => `<span class="chain-chip">${i+1}. ${n.slice(0,15)}${n.length>15?'…':''}<button onclick="removeStopFromChain(${i})">×</button></span>`).join('');
 }
 function removeStopFromChain(idx){ routeStops.splice(idx, 1); renderChainUI(); renderPOIsOnly(false); }
 function clearChain(){ routeStops = []; renderChainUI(); renderPOIsOnly(false); }
+
+function optimizeChainOrder(){
+  const g = graphCache[currentCityKey];
+  if(!g || routeStops.length < 2){ showToast(t('chainNeed2')); return; }
+  const remaining = routeStops.map(name => cityConfig[currentCityKey].pois.find(p => p.name === name)).filter(Boolean);
+  const ordered = [];
+  let currNode = currentStartNode;
+
+  while(remaining.length > 0){
+    const dj = (ordered.length === 0 && lastDijkstra) ? lastDijkstra : runDijkstra(g, currNode, mobilityCondition, baseSpeedMs, 'fastest');
+    let bestIdx = -1, bestCost = Infinity, bestNode = -1;
+    for(let i = 0; i < remaining.length; i++){
+      const tn = findNearestPassableNode(g, remaining[i].coords[0], remaining[i].coords[1]);
+      if(dj.distCost[tn] < bestCost){ bestCost = dj.distCost[tn]; bestIdx = i; bestNode = tn; }
+    }
+    if(bestIdx === -1){ ordered.push(...remaining); break; }
+    ordered.push(remaining.splice(bestIdx, 1)[0]);
+    currNode = bestNode;
+  }
+
+  routeStops = ordered.map(p => p.name);
+  renderChainUI();
+  renderPOIsOnly(false);
+  triggerHaptic(30);
+  showToast(t('chainOptDone'));
+  drawChainedRoute();
+}
+
+function renderChainStopMarkers(targets){
+  stopMarkersLayer.clearLayers();
+  stopMarkers3d.forEach(m => m.remove());
+  stopMarkers3d = [];
+  activeChainStops = targets || [];
+  activeChainStops.forEach((poi, idx) => {
+    const num = idx + 1;
+    const html = `<div class="chain-stop-pin">${num}</div>`;
+    L.marker(poi.coords, { icon:L.divIcon({ className:'', html, iconSize:[26,26], iconAnchor:[13,13] }), zIndexOffset:900 })
+      .addTo(stopMarkersLayer)
+      .bindPopup(`<strong>${num}. ${t('stopLbl')}: ${poi.name}</strong>`);
+    if(map3d && map3dReady){
+      const w = document.createElement('div'); w.innerHTML = html;
+      stopMarkers3d.push(new maplibregl.Marker({ element:w.firstElementChild, anchor:'center' }).setLngLat([poi.coords[1], poi.coords[0]]).addTo(map3d));
+    }
+  });
+}
 
 function drawChainedRoute(){
   const g = graphCache[currentCityKey]; if(!g || !routeStops.length) return;
@@ -635,40 +833,50 @@ function drawChainedRoute(){
   if(!targets.length) return;
   if(targets.length === 1){
     const item = lastEnrichedPois.find(it => it.poi.name === targets[0].name);
-    if(item && item.hasRoute){ if(window.innerWidth<=768)setMobileView('map'); drawRealDijkstraRoute(item); return; }
+    if(item && item.hasRoute){ if(window.innerWidth<=768)setMobileView('map'); drawRealDijkstraRoute(item, 'fastest'); return; }
   }
-  stopWalkSimulation(); routeLayer.clearLayers(); progressLayer.clearLayers();
+
+  // Tüm ayakları ÖNCE hesaplayıp doğrula; ulaşılamayan durak varsa mevcut rotayı bozma
   const nodes = g.nodes;
   let currNode = currentStartNode, pC = [[nodes[currNode][0], nodes[currNode][1]]], segs = [], allSteps = [];
   let cD = 0, cT = 0, totClimb = 0, maxSlp = 0;
 
   for(let sIdx = 0; sIdx < targets.length; sIdx++){
     const poi = targets[sIdx];
-    const dj = sIdx === 0 ? lastDijkstra : runDijkstra(g, currNode, mobilityCondition, baseSpeedMs);
+    const dj = sIdx === 0 ? lastDijkstra : runDijkstra(g, currNode, mobilityCondition, baseSpeedMs, 'fastest');
     const tn = findNearestPassableNode(g, poi.coords[0], poi.coords[1]);
-    if(!Number.isFinite(dj.distTime[tn])){ showToast(currentLang==='en'?`Unreachable stop: ${poi.name}`:`Ulaşılamayan durak: ${poi.name}`); return; }
+    if(!Number.isFinite(dj.distTime[tn])){
+      showToast(currentLang==='en'?`Unreachable stop: ${poi.name}`:`Ulaşılamayan durak: ${poi.name}`);
+      return;
+    }
     const el = []; let cur = tn, sf = 0;
     while(cur !== -1 && dj.parent[cur] !== -1 && sf < 5000){ el.push({u:dj.parent[cur],v:cur,edge:dj.parentEdge[cur]}); cur = dj.parent[cur]; sf++; }
     el.reverse();
     const legSegs = [];
     el.forEach(({u,v,edge})=>{
-      const n1=nodes[u],n2=nodes[v],st=computeEdgeTime(edge),br=getBearing(n1[0],n1[1],n2[0],n2[1]);
+      const n1=nodes[u],n2=nodes[v],m=computeEdgeMetrics(edge),br=getBearing(n1[0],n1[1],n2[0],n2[1]);
       pC.push([n2[0],n2[1]]);
-      const sObj = {lat1:n1[0],lon1:n1[1],elev1:n1[2],lat2:n2[0],lon2:n2[1],elev2:n2[2],length:edge[2],grade:edge[3],isSteps:edge[4],timeSec:st,bearing:br,cumDistStart:cD,cumDistEnd:cD+edge[2],cumTimeStart:cT,cumTimeEnd:cT+st};
-      segs.push(sObj); legSegs.push(sObj); cD += edge[2]; cT += st;
+      const sObj = {lat1:n1[0],lon1:n1[1],elev1:n1[2],lat2:n2[0],lon2:n2[1],elev2:n2[2],length:edge[2],grade:edge[3],isSteps:edge[4],timeSec:m.realTime,bearing:br,cumDistStart:cD,cumDistEnd:cD+edge[2],cumTimeStart:cT,cumTimeEnd:cT+m.realTime};
+      segs.push(sObj); legSegs.push(sObj); cD += edge[2]; cT += m.realTime;
     });
     totClimb += dj.elevGain[tn]; maxSlp = Math.max(maxSlp, dj.maxSlope[tn]);
     const legSteps = buildSteps(legSegs, `${sIdx+1}. ${t('stopLbl')}: ${poi.name}`);
-    if(sIdx < targets.length - 1 && legSteps.length) legSteps[legSteps.length-1].isArrive = false;
+    if(sIdx < targets.length - 1 && legSteps.length){
+      const stopStep = legSteps[legSteps.length-1];
+      stopStep.isArrive = false;
+      stopStep.isStop = true;
+    }
     allSteps.push(...legSteps);
     currNode = tn;
   }
 
   if(!segs.length) return;
+  stopWalkSimulation(); routeLayer.clearLayers(); progressLayer.clearLayers();
   const rCol = mobilityCondition === 'bicycle' ? '#10b981' : '#f59e0b';
   L.polyline(pC,{color:'#18181b',weight:8,opacity:.72,interactive:false}).addTo(routeLayer);
   const ml = L.polyline(pC,{color:rCol,weight:4.5,opacity:.98,interactive:false}).addTo(routeLayer);
   const cLL = pC.map(c=>[c[1],c[0]]); lastRoute3DData = {coordsLonLat:cLL,color:rCol}; lastProgress3DCoords = null;
+  renderChainStopMarkers(targets);
   if(map3d&&map3dReady)sync3DRoute();
 
   const isM = window.innerWidth<=768;
@@ -676,8 +884,9 @@ function drawChainedRoute(){
   if(is3DMode&&map3d&&map3dReady){const b=new maplibregl.LngLatBounds(cLL[0],cLL[0]);cLL.forEach(p=>b.extend(p));map3d.fitBounds(b,{padding:isM?{top:65,left:24,right:50,bottom:250}:{top:80,left:60,right:380,bottom:250},pitch:58,maxZoom:16.5,duration:800});}
   else map.fitBounds(ml.getBounds(),{paddingTopLeft:[24,56],paddingBottomRight:isM?[48,260]:[380,250],maxZoom:17});
 
-  activeRoute = {segments:segs,steps:allSteps,totalMeters:cD,totalTimeSec:cT}; lastSpokenStepIdx = -1;
+  activeRoute = {segments:segs,steps:allSteps,totalMeters:cD,totalTimeSec:cT,isChain:true}; lastSpokenStepIdx = -1;
   removeNavMarker(); createOrUpdateNavMarker(segs[0].lat1,segs[0].lon1,segs[0].bearing);
+  $('route-mode-row').classList.remove('show');
   $('rc-cat').innerText = `${t('chainTitle')} (${targets.length} ${t('stopLbl')}) • ${getActiveProfileLabel()}${nightSafeMode?' • '+t('nightTag'):''}`;
   $('rc-name').innerText = targets.map(p=>p.name).join(' → ');
   $('rc-dist').innerText = `${Math.round(cD)} m`; $('rc-time').innerText = `${(cT/60).toFixed(1)} ${t('minUnit')}`;
@@ -690,7 +899,7 @@ function drawChainedRoute(){
   speakTR(currentLang==='en'?`Chained route ready with ${targets.length} stops, ${Math.round(cD)} meters.`:`${targets.length} duraklı zincirleme rota hazır. Toplam ${Math.round(cD)} metre.`);
 }
 
-/* ===================== GİRDİ SINIRLARI & OTOMATİK HAVA ===================== */
+/* ===================== GİRDİ SINIRLARI & HAVA API ===================== */
 function showValidationMsg(m){const e=$('ob-val-msg');if(!m){e.classList.remove('show');return;}e.innerText=m;e.classList.add('show');}
 function bindStrictInputs(){
   Object.entries(FIELD_LIMITS).forEach(([id,c])=>{
@@ -716,34 +925,49 @@ function decodeWMO(code,precip){
   if(code>=95)return{text:currentLang==='en'?'Storm':'Fırtına',icon:'fa-cloud-bolt',isWet:true};
   if((code>=71&&code<=77)||code===85||code===86)return{text:currentLang==='en'?'Snow':'Karlı',icon:'fa-snowflake',isWet:true};
   if((code>=61&&code<=67)||(code>=80&&code<=82))return{text:currentLang==='en'?'Rain':'Yağmurlu',icon:'fa-cloud-rain',isWet:true};
-  if(code>=51&&code<=57)return{text:currentLang==='en'?'Drizzle':'Çiseleme',icon:'fa-cloud-drizzle',isWet:true};
+  if(code>=51&&code<=57)return{text:currentLang==='en'?'Drizzle':'Çiseleme',icon:'fa-droplet',isWet:true};
   if(precip>0.1)return{text:currentLang==='en'?'Wet':'Yağışlı',icon:'fa-cloud-rain',isWet:true};
   if(code===45||code===48)return{text:currentLang==='en'?'Fog':'Sisli',icon:'fa-smog',isWet:false};
   if(code>=1&&code<=3)return{text:currentLang==='en'?'Cloudy':'Bulutlu',icon:'fa-cloud-sun',isWet:false};
   return{text:currentLang==='en'?'Clear':'Açık',icon:'fa-sun',isWet:false};
 }
-function applyWeatherUI(cityKey,w){
-  currentWeather=w; const prev=wetMode; wetMode=!!w.isWet;
-  $('weather-badge').classList.toggle('is-wet',wetMode);
-  $('weather-icon').className=`fa-solid ${w.icon}`;
-  $('weather-temp').innerText=w.temp!==null?`${Math.round(w.temp)}°`:'--°';
-  $('weather-label').innerText=wetMode?`${w.text} • Auto`:w.text;
-  if(prev!==wetMode){clearSelectedRoute();calculatePhysiology();}
+function refreshWeatherUI(allowRecalc=false){
+  const decoded = decodeWMO(rawWeather.code, rawWeather.precip);
+  const isSim = weatherOverride !== 'auto';
+  const effectiveWet = weatherOverride === 'auto' ? decoded.isWet : (weatherOverride === 'wet');
+  const displayIcon = weatherOverride === 'wet' ? 'fa-cloud-rain' : (weatherOverride === 'dry' ? 'fa-sun' : decoded.icon);
+  const displayText = weatherOverride === 'wet' ? t('envWet') : (weatherOverride === 'dry' ? t('envDry') : decoded.text);
+
+  currentWeather = { temp: rawWeather.temp, text: displayText, icon: displayIcon, isWet: effectiveWet };
+  const prev = wetMode; wetMode = effectiveWet;
+  const badge = $('weather-badge');
+  badge.classList.toggle('is-wet', wetMode);
+  badge.classList.toggle('is-sim', isSim);
+  $('weather-icon').className = `fa-solid ${displayIcon}`;
+  $('weather-temp').innerText = rawWeather.temp !== null ? `${Math.round(rawWeather.temp)}°` : '--°';
+  $('weather-label').innerText = isSim ? `${displayText} • Sim` : displayText;
+  if(allowRecalc && prev !== wetMode){ clearSelectedRoute(); calculatePhysiology(); }
 }
 async function fetchCityWeather(cityKey){
   const now=Date.now();
-  if(weatherCache[cityKey]&&(now-weatherCache[cityKey].ts<600000)){applyWeatherUI(cityKey,weatherCache[cityKey].data);return;}
+  if(weatherCache[cityKey]&&(now-weatherCache[cityKey].ts<600000)){
+    rawWeather=weatherCache[cityKey].raw;
+    refreshWeatherUI(true);
+    updateEnvModalMeta();
+    return;
+  }
   const [lat,lon]=cityConfig[cityKey].center;
   try{
     const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,rain,snowfall,weather_code&timezone=auto`);
     if(!r.ok)throw 0;
-    const j=await r.json(),cur=j.current||{},pr=(cur.precipitation||0)+(cur.rain||0)+(cur.snowfall||0),info=decodeWMO(cur.weather_code??0,pr);
-    const w={temp:cur.temperature_2m??null,text:info.text,icon:info.icon,isWet:info.isWet};
-    weatherCache[cityKey]={ts:now,data:w};
-    if(cityKey===currentCityKey)applyWeatherUI(cityKey,w);
-  }catch(_){if(cityKey===currentCityKey)applyWeatherUI(cityKey,{temp:null,text:currentLang==='en'?'Dry':'Kuru',icon:'fa-sun',isWet:false});}
+    const j=await r.json(),cur=j.current||{},pr=(cur.precipitation||0)+(cur.rain||0)+(cur.snowfall||0);
+    const raw={temp:cur.temperature_2m??null,code:cur.weather_code??0,precip:pr};
+    weatherCache[cityKey]={ts:now,raw};
+    if(cityKey===currentCityKey){rawWeather=raw;refreshWeatherUI(true);updateEnvModalMeta();}
+  }catch(_){
+    if(cityKey===currentCityKey){rawWeather={temp:null,code:0,precip:0};refreshWeatherUI(true);updateEnvModalMeta();}
+  }
 }
-function showWeatherDetail(){const tm=currentWeather.temp!==null?`${Math.round(currentWeather.temp)}°C `:'';showToast(`${cityConfig[currentCityKey].name}: ${tm}${currentWeather.text}`);}
 
 function goObStep(s){$('ob-step-1').classList.toggle('active',s===1);$('ob-step-2').classList.toggle('active',s===2);$('ob-dot-1').classList.toggle('active',s===1);$('ob-dot-2').classList.toggle('active',s===2);showValidationMsg('');}
 function selectObCondition(c,b){userProfile.condition=c;document.querySelectorAll('.ob-prof-card').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('ob-sub-wheelchair').classList.toggle('show',c==='wheelchair');$('ob-sub-bicycle').classList.toggle('show',c==='bicycle');triggerHaptic(25);}
@@ -753,9 +977,9 @@ function selectObActivity(a,b){userProfile.activity=a;document.querySelectorAll(
 function selectObCity(c,b){userProfile.city=c;document.querySelectorAll('#ob-city-row .ob-pill').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');}
 function updateObPreview(){const h=Math.max(100,Math.min(220,parseInt($('ob-height').value,10)||175)),w=Math.max(25,Math.min(180,parseInt($('ob-weight').value,10)||69));$('ob-bmi-pill').innerText=`BMI ${(w/((h/100)**2)).toFixed(1)}`;}
 function openOnboarding(){goObStep(1);$('onboarding').classList.remove('hidden');}
-function getActiveProfileLabel(cond=mobilityCondition){
-  if(cond==='wheelchair')return userProfile.wheelchairType==='electric'?(currentLang==='en'?'Electric WC':'Akülü Sandalye'):(currentLang==='en'?'Manual WC':'Manuel Sandalye');
-  if(cond==='bicycle')return userProfile.bikeType==='ebike'?'E-Bike':t('p_bicycle');
+function getActiveProfileLabel(cond=mobilityCondition,wcType=userProfile.wheelchairType,bkType=userProfile.bikeType){
+  if(cond==='wheelchair')return wcType==='electric'?(currentLang==='en'?'Electric WC':'Akülü Sandalye'):(currentLang==='en'?'Manual WC':'Manuel Sandalye');
+  if(cond==='bicycle')return bkType==='ebike'?'E-Bike':t('p_bicycle');
   return t(`p_${cond}`);
 }
 function applyProfileAdaptation(silent=false){
@@ -786,13 +1010,13 @@ const canvasRenderer=L.canvas({padding:.5,tolerance:8});
 const esriTopo=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri',maxNativeZoom:19,maxZoom:20}).addTo(map);
 const esriDark=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:20})]);
 const esriSat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri',maxNativeZoom:19,maxZoom:20});
-const base2DLayers=[{name:'Topo',layer:esriTopo},{name:'Dark',layer:esriDark},{name:'Satellite',layer:esriSat}];
+const base2DLayers=[{key:'mapTopo',layer:esriTopo},{key:'mapDark',layer:esriDark},{key:'mapSat',layer:esriSat}];
 function cycleMapStyle(){
-  if(is3DMode){mode3DStyle=mode3DStyle==='arch'?'sat':'arch';update3DBaseStyle();showToast(mode3DStyle==='sat'?'3D: Satellite':'3D: Arch');return;}
-  map.removeLayer(base2DLayers[base2DIdx].layer);base2DIdx=(base2DIdx+1)%base2DLayers.length;base2DLayers[base2DIdx].layer.addTo(map);showToast(`Map: ${base2DLayers[base2DIdx].name}`);
+  if(is3DMode){mode3DStyle=mode3DStyle==='arch'?'sat':'arch';update3DBaseStyle();showToast(mode3DStyle==='sat'?t('map3dSat'):t('map3dArch'));return;}
+  map.removeLayer(base2DLayers[base2DIdx].layer);base2DIdx=(base2DIdx+1)%base2DLayers.length;base2DLayers[base2DIdx].layer.addTo(map);showToast(t(base2DLayers[base2DIdx].key));
 }
 
-const compareLayer=L.layerGroup().addTo(map),hullLayer=L.layerGroup().addTo(map),bufferLayer=L.layerGroup().addTo(map),networkLayer=L.layerGroup().addTo(map),tactileLayer=L.layerGroup().addTo(map),barrierLayer=L.layerGroup().addTo(map),userBarrierLayer=L.layerGroup().addTo(map),routeLayer=L.layerGroup().addTo(map),progressLayer=L.layerGroup().addTo(map),poiLayer=L.layerGroup().addTo(map);
+const compareLayer=L.layerGroup().addTo(map),hullLayer=L.layerGroup().addTo(map),bufferLayer=L.layerGroup().addTo(map),networkLayer=L.layerGroup().addTo(map),tactileLayer=L.layerGroup().addTo(map),barrierLayer=L.layerGroup().addTo(map),userBarrierLayer=L.layerGroup().addTo(map),routeLayer=L.layerGroup().addTo(map),progressLayer=L.layerGroup().addTo(map),stopMarkersLayer=L.layerGroup().addTo(map),poiLayer=L.layerGroup().addTo(map);
 let homeMarker=null,navMarker=null,elevHoverMarker=null,currentNavBearing=0;
 map.on('click',e=>handleMapTap(e.latlng.lat,e.latlng.lng));
 
@@ -818,7 +1042,7 @@ function confirmUserBarrier(typeKey){
   userBarriers[currentCityKey][pendingReportEdge.key]={...pendingReportEdge,reason};
   try{localStorage.setItem('urban15-barriers',JSON.stringify(userBarriers));}catch(_){}
   triggerHaptic([80,40,80]);showToast(reason);closeReportModal();
-  const prev=selectedPoiName;runNetworkAnalysis().then(()=>{if(prev){const f=lastEnrichedPois.find(x=>x.poi.name===prev);if(f&&f.hasRoute)drawRealDijkstraRoute(f);else clearSelectedRoute();}});
+  const prev=selectedPoiName;runNetworkAnalysis().then(()=>{if(prev){const f=lastEnrichedPois.find(x=>x.poi.name===prev);if(f&&f.hasRoute)drawRealDijkstraRoute(f,activeRouteMode);else clearSelectedRoute();}});
 }
 function removeSingleUserBarrier(k){delete userBarriers[currentCityKey][k];try{localStorage.setItem('urban15-barriers',JSON.stringify(userBarriers));}catch(_){}runNetworkAnalysis();}
 function clearUserBarriers(){userBarriers[currentCityKey]={};try{localStorage.setItem('urban15-barriers',JSON.stringify(userBarriers));}catch(_){}runNetworkAnalysis();}
@@ -826,7 +1050,7 @@ function saveCurrentLoc(slot){const g=graphCache[currentCityKey],pt=g?[g.nodes[c
 function goToSavedLoc(slot){const pt=savedLocations[currentCityKey]?.[slot];if(!pt){showToast(t('save'));return;}currentClickLatLng=pt;clearSelectedRoute();map.flyTo(pt,16);if(is3DMode&&map3d)map3d.flyTo({center:[pt[1],pt[0]],zoom:15.5,pitch:58});setMobileView('map');runNetworkAnalysis();}
 function updateSavedLocLabels(){const c=savedLocations[currentCityKey]||{};$('lbl-loc-home').innerText=c.home?`${t('home')} ✓`:t('home');$('lbl-loc-work').innerText=c.work?`${t('work')} ✓`:t('work');}
 function toggleFavPoi(n,ev){ev.stopPropagation();favPois.has(n)?favPois.delete(n):favPois.add(n);try{localStorage.setItem('urban15-fav-pois',JSON.stringify([...favPois]));}catch(_){}triggerHaptic(20);renderPOIsOnly();}
-function routeToNearest(cat){if(!activeCategories.has(cat)){activeCategories.add(cat);renderPOIsOnly();}const c=lastEnrichedPois.find(x=>x.poi.cat===cat&&x.status==='accessible')||lastEnrichedPois.find(x=>x.poi.cat===cat&&x.hasRoute);if(!c){showToast(t('closed'));return;}selectedPoiName=c.poi.name;if(window.innerWidth<=768)setMobileView('map');drawRealDijkstraRoute(c);}
+function routeToNearest(cat){if(!activeCategories.has(cat)){activeCategories.add(cat);renderPOIsOnly();}const c=lastEnrichedPois.find(x=>x.poi.cat===cat&&x.status==='accessible')||lastEnrichedPois.find(x=>x.poi.cat===cat&&x.hasRoute);if(!c){showToast(t('closed'));return;}selectedPoiName=c.poi.name;if(window.innerWidth<=768)setMobileView('map');drawRealDijkstraRoute(c,'fastest');}
 
 function getBearing(a,b,c,d){const r=Math.PI/180,p1=a*r,p2=c*r,dl=(d-b)*r;return(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))*180/Math.PI+360)%360;}
 function normDelta(d){return((d+180)%360+360)%360-180;}
@@ -861,88 +1085,140 @@ async function loadCityGraph(k){
   }catch(_){setEngineStatus('error','Err');const b=$('cors-banner');b.style.display='block';b.innerHTML=`<strong>${cfg.graphFile}</strong> error.`;throw 0;}
 }
 
-function getMaxSlopeLimit(cond){
-  if(cond==='wheelchair'){const b=userProfile.wheelchairType==='electric'?.10:.06;return wetMode?b-.015:b;}
+function getMaxSlopeLimit(cond,wcType=userProfile.wheelchairType,bkType=userProfile.bikeType){
+  if(cond==='wheelchair'){const b=wcType==='electric'?.10:.06;return wetMode?b-.015:b;}
   if(cond==='stroller')return wetMode?.10:.13;
   if(cond==='cane')return wetMode?.08:.10;
-  if(cond==='bicycle'){const b=userProfile.bikeType==='ebike'?.18:.14;return wetMode?b-.04:b;}
+  if(cond==='bicycle'){const b=bkType==='ebike'?.18:.14;return wetMode?b-.04:b;}
   return 1;
 }
-function getEdgeBarrierInfo(e,cond=mobilityCondition){
+function getEdgeBarrierInfo(e,cond=mobilityCondition,wcType=userProfile.wheelchairType,bkType=userProfile.bikeType){
   const key=e[0]<e[1]?`${e[0]}_${e[1]}`:`${e[1]}_${e[0]}`,len=Math.round(e[2]),ag=Math.abs(e[3]),gp=(ag*100).toFixed(1),st=e[4]===1,tc=e[5]===1;
-  const ub=userBarriers[currentCityKey]?.[key];if(ub)return{type:'user',icon:'fa-triangle-exclamation',title:ub.reason,detail:t('lgBar'),gradePct:gp,len};
+  const ub=userBarriers[currentCityKey]?.[key];if(ub)return{type:'user',icon:'fa-triangle-exclamation',title:ub.reason,detail:t('bUser'),gradePct:gp,len};
   if(cond==='standard')return null;
-  if(cond==='blind'){if(st&&!tc)return{type:'blind_steps',icon:'fa-stairs',title:currentLang==='en'?'Stairs (No Tactile)':'Kılavuz İzsiz Merdiven',detail:`%${gp}`,gradePct:gp,len};if(wetMode&&ag>.12)return{type:'slope',icon:'fa-cloud-rain',title:`%${gp}`,detail:t('lgBar'),gradePct:gp,len};return null;}
-  const lim=getMaxSlopeLimit(cond),lp=(lim*100).toFixed(lim<.06?1:0),steep=ag>lim;
-  if(st&&steep)return{type:'both',icon:'fa-stairs',title:currentLang==='en'?'Stairs & Steep':'Merdiven & Dik Yol',detail:`%${gp} (>${lp}%)`,gradePct:gp,len};
-  if(st)return{type:'steps',icon:'fa-stairs',title:currentLang==='en'?'Stairs (Closed)':'Merdivenli Yol',detail:`%${gp}`,gradePct:gp,len};
-  if(steep)return{type:'slope',icon:'fa-mountain',title:`%${gp}`,detail:`>${lp}%`,gradePct:gp,len};
+  if(cond==='blind'){
+    if(st&&!tc)return{type:'blind_steps',icon:'fa-stairs',title:t('bBlindStairs'),detail:`%${gp}`,gradePct:gp,len};
+    if(wetMode&&ag>.12)return{type:'slope',icon:'fa-cloud-rain',title:`${t('bSteep')} (%${gp})`,detail:'>12%',gradePct:gp,len};
+    return null;
+  }
+  const lim=getMaxSlopeLimit(cond,wcType,bkType),lp=(lim*100).toFixed(lim<.06?1:0),steep=ag>lim;
+  if(st&&steep)return{type:'both',icon:'fa-stairs',title:t('bBoth'),detail:`%${gp} (>${lp}%)`,gradePct:gp,len};
+  if(st)return{type:'steps',icon:'fa-stairs',title:t('bStairs'),detail:`%${gp}`,gradePct:gp,len};
+  if(steep)return{type:'slope',icon:'fa-mountain',title:`${t('bSteep')} (%${gp})`,detail:`>${lp}%`,gradePct:gp,len};
   return null;
 }
-function isEdgePassable(e,c=mobilityCondition){return getEdgeBarrierInfo(e,c)===null;}
-function findNearestPassableNode(g,lat,lon,c=mobilityCondition){
+function isEdgePassable(e,c=mobilityCondition,wc=userProfile.wheelchairType,bk=userProfile.bikeType){return getEdgeBarrierInfo(e,c,wc,bk)===null;}
+function findNearestPassableNode(g,lat,lon,c=mobilityCondition,wc=userProfile.wheelchairType,bk=userProfile.bikeType){
   const nodes=g.nodes,adj=g.adj,cL=Math.cos(lat*Math.PI/180);let bp=-1,bpd=Infinity,ba=0,bad=Infinity;
-  for(let i=0;i<nodes.length;i++){const d2=(nodes[i][0]-lat)**2+((nodes[i][1]-lon)*cL)**2;if(d2<bad){bad=d2;ba=i;}if(d2<bpd&&adj[i].some(e=>isEdgePassable(e,c))){bpd=d2;bp=i;}}
+  for(let i=0;i<nodes.length;i++){const d2=(nodes[i][0]-lat)**2+((nodes[i][1]-lon)*cL)**2;if(d2<bad){bad=d2;ba=i;}if(d2<bpd&&adj[i].some(e=>isEdgePassable(e,c,wc,bk))){bpd=d2;bp=i;}}
   return bp!==-1?bp:ba;
 }
 
-function calculatePhysiology(triggerRun=true){
+function getPoiBlockedReason(g,coords,cond=mobilityCondition){
+  const nodes=g.nodes,adj=g.adj,cL=Math.cos(coords[0]*Math.PI/180);let bi=0,bd=Infinity;
+  for(let i=0;i<nodes.length;i++){const d2=(nodes[i][0]-coords[0])**2+((nodes[i][1]-coords[1])*cL)**2;if(d2<bd){bd=d2;bi=i;}}
+  let hs=false,hg=false,hb=false,hu=false,mg=0;
+  (adj[bi]||[]).forEach(e=>{
+    const info=getEdgeBarrierInfo(e,cond);if(!info)return;
+    mg=Math.max(mg,parseFloat(info.gradePct));
+    if(info.type==='user')hu=true;
+    else if(info.type==='both'){hs=true;hg=true;}
+    else if(info.type==='steps')hs=true;
+    else if(info.type==='slope')hg=true;
+    else if(info.type==='blind_steps')hb=true;
+  });
+  const lim=getMaxSlopeLimit(cond),lp=(lim*100).toFixed(lim<.06?1:0);
+  if(hu)return{short:t('bUser'),full:t('bUser')};
+  if(hb)return{short:t('bBlindStairs'),full:t('bBlindStairs')};
+  if(hs&&hg)return{short:t('bBoth'),full:`${t('bBoth')} (%${mg.toFixed(1)}, >${lp}%)`};
+  if(hs)return{short:t('bStairs'),full:t('bStairs')};
+  if(hg)return{short:`>${lp}%`,full:`${t('bSteep')} (%${mg.toFixed(1)} > ${lp}%)`};
+  return{short:t('blocked'),full:t('blocked')};
+}
+
+function computeProfileBaseSpeed(cond,wcType=userProfile.wheelchairType,bkType=userProfile.bikeType){
   const{age,height,weight,gender,activity}=userProfile,bmi=weight/((height/100)**2);
   let sp=1.35;if(age>30)sp-=(age-30)*.006;if(age>65)sp-=(age-65)*.009;sp+=(height-175)*.0025;if(bmi>27)sp-=(bmi-27)*.015;
   if(activity==='sedentary')sp*=.9;if(activity==='active')sp*=1.1;if(gender==='female')sp*=.95;
-  standardBaseSpeedMs=Math.max(.45,sp);
-  if(mobilityCondition==='bicycle'){let b=userProfile.bikeType==='ebike'?5.55:4.25;if(activity==='sedentary')b*=.88;if(activity==='active')b*=1.14;if(age>55)b*=.92;baseSpeedMs=b;}
-  else if(mobilityCondition==='wheelchair')baseSpeedMs=userProfile.wheelchairType==='electric'?1.6:Math.max(.4,sp*.65);
-  else baseSpeedMs=Math.max(.35,sp*(mobilityCondition==='stroller'?.7:(mobilityCondition==='cane'?.54:(mobilityCondition==='blind'?.6:1))));
-  if(wetMode)baseSpeedMs*=.86;
-  $('hdr-prof-speed').innerText=`${(baseSpeedMs*3.6).toFixed(1)} km/h`;
+  let res;
+  if(cond==='bicycle'){let b=bkType==='ebike'?5.55:4.25;if(activity==='sedentary')b*=.88;if(activity==='active')b*=1.14;if(age>55)b*=.92;res=b;}
+  else if(cond==='wheelchair')res=wcType==='electric'?1.6:Math.max(.4,sp*.65);
+  else res=Math.max(.35,sp*(cond==='stroller'?.7:(cond==='cane'?.54:(cond==='blind'?.6:1))));
+  return wetMode?res*.86:res;
+}
+
+function calculatePhysiology(triggerRun=true){
+  const{weight}=userProfile;
+  standardBaseSpeedMs=computeProfileBaseSpeed('standard');
+  baseSpeedMs=computeProfileBaseSpeed(mobilityCondition);
+  $('hdr-prof-speed').innerText=`${(baseSpeedMs*3.6).toFixed(1)} ${t('speedUnit')}`;
   const kcal=mobilityCondition==='bicycle'?Math.round((userProfile.bikeType==='ebike'?3.8:6.8)*weight*(targetMinutes/60)):(mobilityCondition==='wheelchair'?Math.round((userProfile.wheelchairType==='electric'?1.8:4.5)*weight*(targetMinutes/60)):Math.round((baseSpeedMs*3.6*.92)*weight*(targetMinutes/60)));
   $('tele-calories').innerText=`${kcal} kcal`;
   if(triggerRun)runNetworkAnalysis();
 }
 
 const TOBLER_FLAT=Math.exp(-3.5*.05);
-function computeEdgeTime(e,c=mobilityCondition,bSp=baseSpeedMs){
-  if(!isEdgePassable(e,c))return Infinity;
-  const len=e[2],g=e[3],st=e[4],tc=e[5];
+/* AĞIRLIK (COST) VE GERÇEK FİZİKSEL SÜRE (REALTIME) AYRI HESAPLANIR */
+function computeEdgeMetrics(e,c=mobilityCondition,bSp=baseSpeedMs,rMode='fastest',wcType=userProfile.wheelchairType,bkType=userProfile.bikeType){
+  if(!isEdgePassable(e,c,wcType,bkType))return null;
+  const len=e[2],g=e[3],ag=Math.abs(g),st=e[4],tc=e[5];
   let s;
   if(c==='bicycle'){
-    s=g>0?bSp/(1+g*(userProfile.bikeType==='ebike'?5.5:14)):(g<0?bSp*Math.min(wetMode?1:1.28,1+Math.abs(g)*2.5):bSp);
+    s=g>0?bSp/(1+g*(bkType==='ebike'?5.5:14)):(g<0?bSp*Math.min(wetMode?1:1.28,1+ag*2.5):bSp);
     s=Math.max(.9,s);
   }else{
-    let k=c==='stroller'?(g>0?6.2:4.8):(c==='cane'?(g>0?7:5.4):(c==='blind'?4.5:(c==='wheelchair'?(userProfile.wheelchairType==='electric'?(g>0?3:2.5):(g>0?8.5:5.5)):3.5)));
+    let k=c==='stroller'?(g>0?6.2:4.8):(c==='cane'?(g>0?7:5.4):(c==='blind'?4.5:(c==='wheelchair'?(wcType==='electric'?(g>0?3:2.5):(g>0?8.5:5.5)):3.5)));
     s=bSp*(Math.exp(-k*Math.abs(g+.05))/TOBLER_FLAT);
     if(st===1)s*=c==='blind'?.45:.58;
-    if(c==='blind')s*=tc===1?1.12:.62;
+    if(c==='blind')s*=tc===1?1.08:.72;
     s=Math.max(.14,s);
   }
-  let cost = len / s;
+  const realTime = len / s;
+  let cost = realTime;
+
+  // Gece güvenli rota yalnızca öncelik ağırlığını etkiler, gerçek süreyi bozmaz
   if(nightSafeMode){
-    if(st===1) cost *= 1.45;
-    if(Math.abs(g)>.08) cost *= 1.28;
-    if(tc===1) cost *= 0.88;
+    if(st===1) cost *= 1.55;
+    if(ag>.08) cost *= 1.32;
+    if(tc===1) cost *= 0.84;
   }
-  return cost;
+  // Görme engelli modunda kılavuz izli sokakları tercih ettir
+  if(c==='blind' && tc===1) cost *= 0.85;
+
+  // "En Düz / Konforlu" rota modu: yokuş ve merdivenlere ek tercih cezası
+  if(rMode==='flat'){
+    if(st===1) cost *= 3.2;
+    if(g > 0.03) cost *= (1 + (g - 0.03) * 26);
+    else if(ag > 0.05) cost *= (1 + (ag - 0.05) * 14);
+  }
+  return { cost, realTime };
 }
 
-function runDijkstra(g,startIdx,c=mobilityCondition,bSp=baseSpeedMs){
-  const N=g.nodes.length,dT=new Float64Array(N).fill(Infinity),dM=new Float64Array(N).fill(Infinity),tM=new Float64Array(N),eG=new Float64Array(N),mS=new Float32Array(N),uS=new Uint8Array(N),par=new Int32Array(N).fill(-1),pE=new Array(N).fill(null);
-  dT[startIdx]=0;dM[startIdx]=0;const h=new MinHeap();h.push(startIdx,0);
+function runDijkstra(g,startIdx,c=mobilityCondition,bSp=baseSpeedMs,rMode='fastest',wcType=userProfile.wheelchairType,bkType=userProfile.bikeType){
+  const N=g.nodes.length,dC=new Float64Array(N).fill(Infinity),dT=new Float64Array(N).fill(Infinity),dM=new Float64Array(N).fill(Infinity),tM=new Float64Array(N),eG=new Float64Array(N),mS=new Float32Array(N),uS=new Uint8Array(N),par=new Int32Array(N).fill(-1),pE=new Array(N).fill(null);
+  dC[startIdx]=0;dT[startIdx]=0;dM[startIdx]=0;const h=new MinHeap();h.push(startIdx,0);
   while(h.size()){
-    const[ct,u]=h.pop();if(ct>dT[u])continue;const nb=g.adj[u];
+    const[cc,u]=h.pop();if(cc>dC[u])continue;const nb=g.adj[u];
     for(let i=0;i<nb.length;i++){
-      const e=nb[i],v=e[1],st=computeEdgeTime(e,c,bSp);if(st===Infinity)continue;
-      const nt=ct+st;if(nt<dT[v]){dT[v]=nt;dM[v]=dM[u]+e[2];tM[v]=tM[u]+(e[5]===1?e[2]:0);const dz=g.nodes[v][2]-g.nodes[u][2];eG[v]=eG[u]+(dz>0?dz:0);mS[v]=Math.max(mS[u],Math.abs(e[3]));uS[v]=uS[u]||e[4];par[v]=u;pE[v]=e;h.push(v,nt);}
+      const e=nb[i],v=e[1],m=computeEdgeMetrics(e,c,bSp,rMode,wcType,bkType);if(!m)continue;
+      const nc=cc+m.cost;
+      if(nc<dC[v]){
+        dC[v]=nc;dT[v]=dT[u]+m.realTime;dM[v]=dM[u]+e[2];tM[v]=tM[u]+(e[5]===1?e[2]:0);
+        const dz=g.nodes[v][2]-g.nodes[u][2];eG[v]=eG[u]+(dz>0?dz:0);
+        mS[v]=Math.max(mS[u],Math.abs(e[3]));uS[v]=uS[u]||e[4];par[v]=u;pE[v]=e;h.push(v,nc);
+      }
     }
   }
-  return{distTime:dT,distMeters:dM,tactileMeters:tM,elevGain:eG,maxSlope:mS,usedSteps:uS,parent:par,parentEdge:pE};
+  return{distCost:dC,distTime:dT,distMeters:dM,tactileMeters:tM,elevGain:eG,maxSlope:mS,usedSteps:uS,parent:par,parentEdge:pE};
 }
 
 async function runNetworkAnalysis(){
   const g=await loadCityGraph(currentCityKey);if(!g)return;
   currentStartNode=findNearestPassableNode(g,currentClickLatLng[0],currentClickLatLng[1]);
-  const t0=performance.now();lastDijkstra=runDijkstra(g,currentStartNode,mobilityCondition,baseSpeedMs);
-  baselineDijkstra=(compareMode&&mobilityCondition!=='standard')?runDijkstra(g,currentStartNode,'standard',standardBaseSpeedMs*(wetMode?.86:1)):null;
+  const t0=performance.now();
+  lastDijkstra=runDijkstra(g,currentStartNode,mobilityCondition,baseSpeedMs,'fastest');
+  flatDijkstra=null; // İkili rota istendiğinde tembel (lazy) hesaplanır
+  baselineDijkstra=(compareMode&&mobilityCondition!=='standard')?runDijkstra(g,currentStartNode,'standard',standardBaseSpeedMs,'fastest'):null;
   $('tele-elev').innerText=`${g.nodes[currentStartNode][2].toFixed(0)} m`;
   setEngineStatus('',`${Math.round(performance.now()-t0)} ms`);
   renderCurrentAnalysis();
@@ -961,11 +1237,10 @@ function renderCurrentAnalysis(){
   if(homeMarker)map.removeLayer(homeMarker);
   homeMarker=L.marker(sc,{icon:L.divIcon({className:'',html:buildPinHtml(),iconSize:[40,40],iconAnchor:[20,20]}),zIndexOffset:600}).addTo(map).bindPopup(`<strong>${getActiveProfileLabel()}</strong><br><small>${t('tElev')}: ${se.toFixed(1)} m</small>`);
 
-  let cmpHull3D=null,bArea=0,bCntAcc=0;
+  let cmpHull3D=null,bArea=0;
   if(baselineDijkstra){
     const bh=buildHull(nodes,baselineDijkstra.distTime,limS);
     if(bh){bArea=turf.area(bh)/1e6;cmpHull3D=bh;L.geoJSON(bh,{style:{color:'#52525b',weight:2.2,dashArray:'7,6',opacity:.85,fillColor:'#71717a',fillOpacity:.06},interactive:false}).addTo(compareLayer);}
-    cityConfig[currentCityKey].pois.forEach(p=>{if(!activeCategories.has(p.cat))return;if(baselineDijkstra.distTime[findNearestPassableNode(g,p.coords[0],p.coords[1],'standard')]<=limS)bCntAcc++;});
   }
 
   const b1=[],b2=[],b3=[],tSegs=[],barItems=[],bCnt={steps:0,slope:0,both:0,blind_steps:0,user:0},seen=new Set();
@@ -1000,12 +1275,22 @@ function renderCurrentAnalysis(){
   $('btn-clear-reports').style.display=curUB.length?'inline-block':'none';$('btn-clear-reports').innerText=`${t('clear')} (${curUB.length})`;
   $('tele-avg-grade').innerText=`%${totM>0?((gSum/totM)*100).toFixed(1):'0.0'}`;$('stat-street-km').innerText=`${(totM/1000).toFixed(1)} km`;
 
+  // Kırılımlı ve anlaşılır engel özeti
   const stEl=$('tele-steps-status'), tags=(wetMode?` • ${currentWeather.text}`:'')+(nightSafeMode?` • ${t('nightTag')}`:'');
-  if(mobilityCondition==='blind'){stEl.innerHTML=`%${totM>0?((tacM/totM)*100).toFixed(1):'0.0'} ${t('lgTac')} • ${bCnt.blind_steps+bCnt.user} ${t('lgBar')}${tags}`;stEl.style.color='var(--tactile)';}
-  else if(mobilityCondition==='standard'){stEl.innerHTML=(curUB.length?`${curUB.length} ${t('lgBar')}`:t('p_standard_d'))+tags;stEl.style.color=curUB.length?'var(--warning)':'var(--accent)';}
-  else{stEl.innerHTML=`${bCnt.steps+bCnt.both+bCnt.slope} ${t('lgBar')}${tags}`;stEl.style.color='var(--danger)';}
+  if(mobilityCondition==='blind'){
+    stEl.innerHTML=`%${totM>0?((tacM/totM)*100).toFixed(1):'0.0'} ${t('lgTac')} • ${bCnt.blind_steps+bCnt.user} ${t('bBlindStairs').toLowerCase()}${tags}`;
+    stEl.style.color='var(--tactile)';
+  }else if(mobilityCondition==='standard'){
+    stEl.innerHTML=(curUB.length?`${curUB.length} ${t('bUser').toLowerCase()} ${t('closedWord')}`:t('allOpen'))+tags;
+    stEl.style.color=curUB.length?'var(--warning)':'var(--accent)';
+  }else{
+    const lim=getMaxSlopeLimit(mobilityCondition),lp=(lim*100).toFixed(lim<.06?1:0);
+    const nSt=bCnt.steps+bCnt.both, nSl=bCnt.slope+bCnt.both;
+    stEl.innerHTML=`${nSt} ${t('stairsPl')} • ${nSl} ${t('steepPl')} (>${lp}%) ${t('closedWord')}${tags}`;
+    stEl.style.color='var(--danger)';
+  }
 
-  lastRender3DData={startCoord:sc,compareHull3D:cmpHull3D,hullFeatures3D:hullF3D,band1:b1,band2:b2,band3:b3,tactileSegs:tSegs,barrierItems:barItems,curUserBars:curUB,renderedPois:[],bArea,bCntAcc,area};
+  lastRender3DData={startCoord:sc,compareHull3D:cmpHull3D,hullFeatures3D:hullF3D,band1:b1,band2:b2,band3:b3,tactileSegs:tSegs,barrierItems:barItems,curUserBars:curUB,renderedPois:[],bArea,area};
   renderPOIsOnly(false);
   if(map3d&&map3dReady)sync3DData();
 }
@@ -1015,34 +1300,43 @@ function renderPOIsOnly(sync3dPois=true){
   poiLayer.clearLayers();
   const cfg=cityConfig[currentCityKey],{distTime,distMeters,tactileMeters,elevGain,maxSlope,usedSteps}=lastDijkstra,limS=targetMinutes*60;
   const cont=$('poi-container'),onlyR=$('chk-only-reachable').checked,onlyF=$('chk-only-fav').checked,q=($('poi-search').value||'').trim().toLowerCase();
-  cont.innerHTML='';const cnt={};Object.keys(categories).forEach(k=>cnt[k]=0);let sTot=0,sAcc=0;const enr=[];
+  cont.innerHTML='';const cnt={};Object.keys(categories).forEach(k=>cnt[k]=0);let sTot=0,sAcc=0,bCntAcc=0;const enr=[];
   cfg.pois.forEach(poi=>{
     const tn=findNearestPassableNode(g,poi.coords[0],poi.coords[1]),hr=Number.isFinite(distTime[tn])&&map.distance(poi.coords,[g.nodes[tn][0],g.nodes[tn][1]])<=145;
     const tS=hr?distTime[tn]:Infinity,m=hr?distMeters[tn]:Infinity,tR=(hr&&m>0)?tactileMeters[tn]/m:0;
-    let st='outside';
-    if(!hr)st='blocked';else if(tS<=limS)st=(mobilityCondition==='blind'&&!(poi.tactileOk||tR>=.1))?'limited':'accessible';
-    if(st==='accessible')cnt[poi.cat]++;if(!activeCategories.has(poi.cat))return;
+    let st='outside', bReason=null;
+    if(!hr){st='blocked';bReason=getPoiBlockedReason(g,poi.coords);}
+    else if(tS<=limS)st=(mobilityCondition==='blind'&&!(poi.tactileOk||tR>=.1))?'limited':'accessible';
+    if(st==='accessible')cnt[poi.cat]++;
+    if(!activeCategories.has(poi.cat))return;
     sTot++;if(st==='accessible')sAcc++;
-    enr.push({poi,targetNode:tn,timeSec:tS,meters:m,tactileRatio:tR,climb:hr?elevGain[tn]:0,slopeMax:hr?maxSlope[tn]:0,hasRoute:hr,status:st,stepsUsed:hr&&usedSteps[tn]===1});
+    if(baselineDijkstra){
+      const btn=findNearestPassableNode(g,poi.coords[0],poi.coords[1],'standard');
+      if(baselineDijkstra.distTime[btn]<=limS)bCntAcc++;
+    }
+    enr.push({poi,targetNode:tn,timeSec:tS,meters:m,tactileRatio:tR,climb:hr?elevGain[tn]:0,slopeMax:hr?maxSlope[tn]:0,hasRoute:hr,status:st,blockedReason:bReason,stepsUsed:hr&&usedSteps[tn]===1});
   });
   renderCategoryChips(cnt);const rk={accessible:0,limited:1,outside:2,blocked:3};enr.sort((a,b)=>(rk[a.status]-rk[b.status])||(a.timeSec-b.timeSec));lastEnrichedPois=enr;
   const vis=[];
   enr.forEach(it=>{
-    const{poi,timeSec,meters,climb,hasRoute,status}=it,cc=categories[poi.cat],catLbl=t(`cat_${poi.cat}`);
+    const{poi,timeSec,meters,climb,hasRoute,status,blockedReason}=it,cc=categories[poi.cat],catLbl=t(`cat_${poi.cat}`);
     if(onlyR&&status!=='accessible')return;if(onlyF&&!favPois.has(poi.name))return;
     if(q&&!(poi.name.toLowerCase().includes(q)||poi.detail.toLowerCase().includes(q)||catLbl.toLowerCase().includes(q)))return;
-    const mT=hasRoute?`${Math.max(1,Math.round(timeSec/60))} ${t('minUnit')}`:t('closed'),dT=hasRoute?`${Math.round(meters)} m`:t('lgBar'),ic=status==='accessible'?'':status;
-    const pop=`<div style="font-family:var(--font-sans);min-width:185px;"><div style="font-size:10px;font-weight:700;color:${cc.color};">${catLbl}</div><strong>${poi.name}</strong><div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${poi.detail}<br>${hasRoute?`${dT} • ${mT} • +${Math.round(climb)}m ↑`:t('closed')}</div></div>`;
+    const mT=hasRoute?`${Math.max(1,Math.round(timeSec/60))} ${t('minUnit')}`:t('closed');
+    const dT=hasRoute?`${Math.round(meters)} m`:(blockedReason?blockedReason.short:t('lgBar'));
+    const ic=status==='accessible'?'':status;
+    const pop=`<div style="font-family:var(--font-sans);min-width:190px;"><div style="font-size:10px;font-weight:700;color:${cc.color};">${catLbl}</div><strong>${poi.name}</strong><div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${poi.detail}<br>${hasRoute?`${dT} • ${mT} • +${Math.round(climb)}m ↑`:`<span style="color:var(--danger);font-weight:700;">${blockedReason?blockedReason.full:t('closed')}</span>`}</div></div>`;
     it.popupHtml=pop;it.iconClass=ic;vis.push(it);
     const mk=L.marker(poi.coords,{icon:L.divIcon({className:'',html:`<div class="custom-poi-icon ${ic}" style="width:26px;height:26px;background:${cc.color};"><i class="fa-solid ${cc.icon}"></i></div>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(poiLayer).bindPopup(pop);
-    mk.on('click',()=>{selectedPoiName=poi.name;if(hasRoute)drawRealDijkstraRoute(it);});
-    const sTx=t(status), sCl=status==='accessible'?'var(--accent)':(status==='limited'?'var(--tactile)':(status==='blocked'?'var(--danger)':'var(--text-muted)'));
+    mk.on('click',()=>{selectedPoiName=poi.name;if(hasRoute)drawRealDijkstraRoute(it,'fastest');});
+    const sTx=status==='blocked'&&blockedReason?blockedReason.short:t(status);
+    const sCl=status==='accessible'?'var(--accent)':(status==='limited'?'var(--tactile)':(status==='blocked'?'var(--danger)':'var(--text-muted)'));
     const fav=favPois.has(poi.name), inChain=routeStops.includes(poi.name), card=document.createElement('div');
     card.className=`poi-card ${selectedPoiName===poi.name?'selected':''}`;
     card.innerHTML=`<div class="poi-left"><div class="poi-ico" style="background:${cc.color};opacity:${status==='accessible'?1:.55};"><i class="fa-solid ${cc.icon}"></i></div><div style="min-width:0;"><div class="poi-name">${poi.name}</div><div class="poi-sub"><span style="color:${sCl};font-weight:700;">${sTx}</span> • ${hasRoute?`+${Math.round(climb)}m ↑`:t('closed')}</div></div></div><div class="poi-right"><div><div class="poi-time" style="color:${status==='accessible'?'var(--primary)':sCl}">${mT}</div><div class="poi-dist">${dT}</div></div><button class="chain-add-btn ${inChain?'added':''}" title="${t('chainTitle')}"><i class="fa-solid fa-${inChain?'check':'plus'}"></i></button><button class="fav-star ${fav?'on':''}"><i class="fa-${fav?'solid':'regular'} fa-star"></i></button></div>`;
     card.querySelector('.chain-add-btn').onclick=ev=>toggleStopInChain(poi.name,ev);
     card.querySelector('.fav-star').onclick=ev=>toggleFavPoi(poi.name,ev);
-    card.onclick=()=>{selectedPoiName=poi.name;document.querySelectorAll('.poi-card').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');if(window.innerWidth<=768)setMobileView('map');if(!is3DMode)mk.openPopup();if(hasRoute)drawRealDijkstraRoute(it);else{clearSelectedRoute();triggerHaptic([120,50,120]);}};
+    card.onclick=()=>{selectedPoiName=poi.name;document.querySelectorAll('.poi-card').forEach(x=>x.classList.remove('selected'));card.classList.add('selected');if(window.innerWidth<=768)setMobileView('map');if(!is3DMode)mk.openPopup();if(hasRoute)drawRealDijkstraRoute(it,'fastest');else{clearSelectedRoute();triggerHaptic([120,50,120]);}};
     cont.appendChild(card);
   });
   if(!cont.children.length)cont.innerHTML=`<div style="font-size:12px;color:var(--text-muted);text-align:center;padding:16px;">—</div>`;
@@ -1051,7 +1345,7 @@ function renderPOIsOnly(sync3dPois=true){
 
   if(lastRender3DData){
     lastRender3DData.renderedPois=vis;
-    const cmp=$('compare-box'),{bCntAcc,bArea,area}=lastRender3DData;
+    const cmp=$('compare-box'),{bArea,area}=lastRender3DData;
     if(compareMode){
       cmp.classList.add('show');
       if(mobilityCondition==='standard')cmp.innerHTML=`<strong>${t('p_standard')}</strong>`;
@@ -1059,6 +1353,175 @@ function renderPOIsOnly(sync3dPois=true){
     }else cmp.classList.remove('show');
     if(sync3dPois&&map3d&&map3dReady)sync3DPOIs();
   }
+}
+
+/* ===================== 6 PROFİL KENTSEL ADALET KARNESİ & DIŞA AKTARIM ===================== */
+function openEquityReport(){
+  const g=graphCache[currentCityKey]; if(!g) return;
+  const limS=targetMinutes*60, cfg=cityConfig[currentCityKey];
+  const selectedPois=cfg.pois.filter(p=>activeCategories.has(p.cat));
+  const totalSel=selectedPois.length;
+  const startLatLon=[g.nodes[currentStartNode][0], g.nodes[currentStartNode][1]];
+
+  const profilesToRun=[
+    {id:'standard',cond:'standard',wc:'manual',bk:'city',icon:'fa-person-walking'},
+    {id:'bicycle_city',cond:'bicycle',wc:'manual',bk:'city',icon:'fa-bicycle'},
+    {id:'stroller',cond:'stroller',wc:'manual',bk:'city',icon:'fa-baby-carriage'},
+    {id:'cane',cond:'cane',wc:'manual',bk:'city',icon:'fa-person-cane'},
+    {id:'wheelchair_electric',cond:'wheelchair',wc:'electric',bk:'city',icon:'fa-wheelchair'},
+    {id:'wheelchair_manual',cond:'wheelchair',wc:'manual',bk:'city',icon:'fa-wheelchair'},
+    {id:'blind',cond:'blind',wc:'manual',bk:'city',icon:'fa-person-walking-with-cane'}
+  ];
+
+  const results=[];
+  profilesToRun.forEach(pr=>{
+    const sp=computeProfileBaseSpeed(pr.cond,pr.wc,pr.bk);
+    const sNode=findNearestPassableNode(g,startLatLon[0],startLatLon[1],pr.cond,pr.wc,pr.bk);
+    const dj=runDijkstra(g,sNode,pr.cond,sp,'fastest',pr.wc,pr.bk);
+    let acc=0;
+    selectedPois.forEach(poi=>{
+      const tn=findNearestPassableNode(g,poi.coords[0],poi.coords[1],pr.cond,pr.wc,pr.bk);
+      const hr=Number.isFinite(dj.distTime[tn])&&map.distance(poi.coords,[g.nodes[tn][0],g.nodes[tn][1]])<=145;
+      if(!hr||dj.distTime[tn]>limS)return;
+      if(pr.cond==='blind'){
+        const tacR=dj.distMeters[tn]>0?dj.tactileMeters[tn]/dj.distMeters[tn]:0;
+        if(poi.tactileOk||tacR>=0.10)acc++;
+      }else acc++;
+    });
+    const hull=buildHull(g.nodes,dj.distTime,limS);
+    const areaKm2=hull?(turf.area(hull)/1e6):0;
+    const score=totalSel>0?Math.round((acc/totalSel)*100):0;
+    const lim=getMaxSlopeLimit(pr.cond,pr.wc,pr.bk);
+    results.push({
+      id:pr.id,
+      label:getActiveProfileLabel(pr.cond,pr.wc,pr.bk),
+      icon:pr.icon,
+      accessible:acc,
+      total:totalSel,
+      score,
+      areaKm2:Number(areaKm2.toFixed(2)),
+      speedKmh:Number((sp*3.6).toFixed(1)),
+      maxSlopePct:lim>=1?'∞':`%${(lim*100).toFixed(lim<.06?1:0)}`
+    });
+  });
+
+  const baseScore=results[0]?.score||0;
+  results.forEach(r=>{ r.gapVsStandard = r.score - baseScore; });
+
+  lastEquityReport={
+    generatedAt:new Date().toISOString(),
+    city:cfg.name,
+    origin:{lat:Number(startLatLon[0].toFixed(5)),lon:Number(startLatLon[1].toFixed(5)),elevationM:Number(g.nodes[currentStartNode][2].toFixed(1))},
+    timeLimitMin:targetMinutes,
+    wetMode,
+    nightSafeMode,
+    activeCategories:[...activeCategories],
+    profiles:results
+  };
+
+  $('eq-meta').innerHTML=`<b>${cfg.name}</b> • ${startLatLon[0].toFixed(4)}, ${startLatLon[1].toFixed(4)} (${g.nodes[currentStartNode][2].toFixed(0)}m) • <b>${targetMinutes} ${t('minUnit')}</b> • ${wetMode?t('envWet'):t('envDry')} • ${nightSafeMode?t('nightTag'):t('envDay')}`;
+  $('eq-rows').innerHTML=results.map(r=>{
+    const col=r.score>=65?'var(--accent)':(r.score>=35?'var(--warning)':'var(--danger)');
+    const gapTxt=r.id==='standard'?'Ref':`${r.gapVsStandard>0?'+':''}%${r.gapVsStandard}`;
+    return `<div class="eq-row">
+      <div class="eq-row-top">
+        <span class="eq-row-name"><i class="fa-solid ${r.icon}" style="color:${col};width:16px;text-align:center;"></i> ${r.label}</span>
+        <span class="eq-row-vals"><b style="color:${col};">%${r.score}</b><span style="color:var(--text-muted);font-size:10.5px;">(${gapTxt})</span></span>
+      </div>
+      <div class="eq-bar-bg"><div class="eq-bar-fill" style="width:${r.score}%;background:${col};"></div></div>
+      <div class="eq-row-sub"><span>${r.accessible}/${r.total} ${t('stAcc')} • ${r.areaKm2.toFixed(2)} km²</span><span>${r.speedKmh} ${t('speedUnit')} • Max ${r.maxSlopePct}</span></div>
+    </div>`;
+  }).join('');
+
+  $('equity-modal').classList.add('open');
+  triggerHaptic(25);
+}
+function closeEquityModal(){ $('equity-modal').classList.remove('open'); }
+function exportEquityReport(fmt){
+  if(!lastEquityReport)return;
+  const ts=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
+  let blob, filename;
+  if(fmt==='json'){
+    blob=new Blob([JSON.stringify(lastEquityReport,null,2)],{type:'application/json;charset=utf-8'});
+    filename=`urban15-equity-${currentCityKey}-${ts}.json`;
+  }else{
+    const hdr=['Profile','Accessible_POIs','Total_POIs','Equity_Score_Pct','Gap_vs_Standard_Pct','Isochrone_Area_km2','Base_Speed_kmh','Max_Slope_Limit'];
+    const lines=[hdr.join(',')];
+    lastEquityReport.profiles.forEach(r=>{
+      lines.push([`"${r.label}"`,r.accessible,r.total,r.score,r.gapVsStandard,r.areaKm2,r.speedKmh,`"${r.maxSlopePct}"`].join(','));
+    });
+    blob=new Blob(['\uFEFF'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+    filename=`urban15-equity-${currentCityKey}-${ts}.csv`;
+  }
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast(filename);
+}
+
+/* ===================== İKİLİ ROTA (EN HIZLI vs EN DÜZ) & YÜKSEKLİK GRAFİĞİ ===================== */
+function extractPathFromDijkstra(g, dj, targetNode, rMode){
+  const nodes=g.nodes,{parent,parentEdge}=dj,el=[];let cur=targetNode,sf=0;
+  while(cur!==-1&&parent[cur]!==-1&&sf<5000){el.push({u:parent[cur],v:cur,edge:parentEdge[cur]});cur=parent[cur];sf++;}
+  el.reverse();if(!el.length)return null;
+  const pC=[[nodes[el[0].u][0],nodes[el[0].u][1]]],segs=[];let cD=0,cT=0,climb=0,maxS=0;
+  el.forEach(({u,v,edge})=>{
+    const n1=nodes[u],n2=nodes[v],m=computeEdgeMetrics(edge,mobilityCondition,baseSpeedMs,rMode),br=getBearing(n1[0],n1[1],n2[0],n2[1]);
+    pC.push([n2[0],n2[1]]);
+    const dz=n2[2]-n1[2]; if(dz>0)climb+=dz;
+    maxS=Math.max(maxS,Math.abs(edge[3]));
+    segs.push({lat1:n1[0],lon1:n1[1],elev1:n1[2],lat2:n2[0],lon2:n2[1],elev2:n2[2],length:edge[2],grade:edge[3],isSteps:edge[4],timeSec:m.realTime,bearing:br,cumDistStart:cD,cumDistEnd:cD+edge[2],cumTimeStart:cT,cumTimeEnd:cT+m.realTime});
+    cD+=edge[2];cT+=m.realTime;
+  });
+  return { pC, segs, cD, cT, climb, maxS };
+}
+
+function switchRouteMode(mode){
+  if(!activeRoute || !activeRoute.item || activeRoute.isChain) return;
+  drawRealDijkstraRoute(activeRoute.item, mode);
+}
+
+function drawRealDijkstraRoute(it, mode='fastest'){
+  const g=graphCache[currentCityKey]; if(!g) return;
+  if(!flatDijkstra) flatDijkstra = runDijkstra(g, currentStartNode, mobilityCondition, baseSpeedMs, 'flat');
+
+  const fastPath = extractPathFromDijkstra(g, lastDijkstra, it.targetNode, 'fastest');
+  const flatPath = extractPathFromDijkstra(g, flatDijkstra, it.targetNode, 'flat');
+  if(!fastPath) return;
+
+  activeRouteMode = (mode === 'flat' && flatPath) ? 'flat' : 'fastest';
+  const chosen = activeRouteMode === 'flat' ? flatPath : fastPath;
+
+  stopWalkSimulation(); routeLayer.clearLayers(); progressLayer.clearLayers(); renderChainStopMarkers([]);
+  const isL=it.status==='limited';
+  const rCol=isL?'#a855f7':(activeRouteMode==='flat'?'#0f766e':(mobilityCondition==='bicycle'?'#10b981':'#f59e0b'));
+  L.polyline(chosen.pC,{color:'#18181b',weight:8,opacity:.72,interactive:false}).addTo(routeLayer);
+  const ml=L.polyline(chosen.pC,{color:rCol,weight:4.5,dashArray:isL?'7,7':null,opacity:.98,interactive:false}).addTo(routeLayer);
+  const cLL=chosen.pC.map(c=>[c[1],c[0]]);lastRoute3DData={coordsLonLat:cLL,color:rCol};lastProgress3DCoords=null;if(map3d&&map3dReady)sync3DRoute();
+
+  const isM=window.innerWidth<=768;
+  if(is3DMode&&map3d&&map3dReady){const b=new maplibregl.LngLatBounds(cLL[0],cLL[0]);cLL.forEach(p=>b.extend(p));map3d.fitBounds(b,{padding:isM?{top:65,left:24,right:50,bottom:250}:{top:80,left:60,right:380,bottom:250},pitch:58,maxZoom:16.5,duration:800});}
+  else map.fitBounds(ml.getBounds(),{paddingTopLeft:[24,56],paddingBottomRight:isM?[48,260]:[380,250],maxZoom:17});
+
+  // İkili rota kartı metriklerini güncelle
+  const samePath = flatPath && Math.abs(fastPath.cD - flatPath.cD) < 5 && Math.abs(fastPath.climb - flatPath.climb) < 1;
+  $('route-mode-row').classList.add('show');
+  $('rmode-fastest').classList.toggle('active', activeRouteMode === 'fastest');
+  $('rmode-flat').classList.toggle('active', activeRouteMode === 'flat');
+  $('rmode-fastest-meta').innerText = `${(fastPath.cT/60).toFixed(1)} ${t('minUnit')} • +${Math.round(fastPath.climb)}m`;
+  $('rmode-flat-meta').innerText = flatPath ? (samePath ? t('sameRoute') : `${(flatPath.cT/60).toFixed(1)} ${t('minUnit')} • +${Math.round(flatPath.climb)}m`) : '—';
+
+  const steps=buildSteps(chosen.segs,it.poi.name);
+  activeRoute={segments:chosen.segs,steps,totalMeters:chosen.cD,totalTimeSec:chosen.cT,item:it,isChain:false};
+  lastSpokenStepIdx=-1;
+  removeNavMarker();createOrUpdateNavMarker(chosen.segs[0].lat1,chosen.segs[0].lon1,chosen.segs[0].bearing);
+  $('rc-cat').innerText=`${t('cat_'+it.poi.cat)} • ${getActiveProfileLabel()}${nightSafeMode?' • '+t('nightTag'):''}`;$('rc-name').innerText=it.poi.name;
+  $('rc-dist').innerText=`${Math.round(chosen.cD)} m`;$('rc-time').innerText=`${(chosen.cT/60).toFixed(1)} ${t('minUnit')}`;$('rc-climb').innerText=`+${Math.round(chosen.climb)} m`;$('rc-slope').innerText=`%${(chosen.maxS*100).toFixed(1)}`;
+  $('steps-toggle-label').innerHTML=`<i class="fa-solid fa-route"></i> ${t('stepsLbl')} (${steps.length} ${t('stepUnit')})`;
+  const wb=$('route-warn-banner');if(isL){wb.style.display='block';wb.innerHTML=`${t('lgTac')}: %${Math.round(it.tactileRatio*100)} (${t('limited')})`;}else wb.style.display='none';
+  renderElevationChart(chosen.segs,chosen.cD);renderStepsList(0);updateLiveHUD(0,chosen.cD,chosen.segs[0].grade,steps[0].length);
+  toggleStepsAccordion(!isM);$('route-card').classList.add('open');document.body.classList.add('route-open');
+  triggerHaptic(35);speakTR(`${it.poi.name}, ${Math.round(chosen.cD)} m.`);
 }
 
 function renderElevationChart(segs,totD){
@@ -1101,37 +1564,12 @@ function buildSteps(segs,name){
   st.push(c);const ls=segs[segs.length-1];st.push({maneuver:{icon:"fa-flag-checkered",text:`${name} (${t('arrive')})`,vibrate:[100,50,100,50,220]},coord:[ls.lat2,ls.lon2],bearing:ls.bearing,startDist:ls.cumDistEnd,endDist:ls.cumDistEnd,length:0,weightedGrade:0,isSteps:0,isArrive:true});return st;
 }
 
-function drawRealDijkstraRoute(it){
-  stopWalkSimulation();routeLayer.clearLayers();progressLayer.clearLayers();
-  const nodes=graphCache[currentCityKey].nodes,{parent,parentEdge}=lastDijkstra,el=[];let cur=it.targetNode,sf=0;
-  while(cur!==-1&&parent[cur]!==-1&&sf<5000){el.push({u:parent[cur],v:cur,edge:parentEdge[cur]});cur=parent[cur];sf++;}
-  el.reverse();if(!el.length)return;
-  const pC=[[nodes[el[0].u][0],nodes[el[0].u][1]]],segs=[];let cD=0,cT=0;
-  el.forEach(({u,v,edge})=>{const n1=nodes[u],n2=nodes[v],st=computeEdgeTime(edge),br=getBearing(n1[0],n1[1],n2[0],n2[1]);pC.push([n2[0],n2[1]]);segs.push({lat1:n1[0],lon1:n1[1],elev1:n1[2],lat2:n2[0],lon2:n2[1],elev2:n2[2],length:edge[2],grade:edge[3],isSteps:edge[4],timeSec:st,bearing:br,cumDistStart:cD,cumDistEnd:cD+edge[2],cumTimeStart:cT,cumTimeEnd:cT+st});cD+=edge[2];cT+=st;});
-  const isL=it.status==='limited',rCol=isL?'#a855f7':(mobilityCondition==='bicycle'?'#10b981':'#f59e0b');
-  L.polyline(pC,{color:'#18181b',weight:8,opacity:.72,interactive:false}).addTo(routeLayer);
-  const ml=L.polyline(pC,{color:rCol,weight:4.5,dashArray:isL?'7,7':null,opacity:.98,interactive:false}).addTo(routeLayer);
-  const cLL=pC.map(c=>[c[1],c[0]]);lastRoute3DData={coordsLonLat:cLL,color:rCol};lastProgress3DCoords=null;if(map3d&&map3dReady)sync3DRoute();
-  const isM=window.innerWidth<=768;
-  if(is3DMode&&map3d&&map3dReady){const b=new maplibregl.LngLatBounds(cLL[0],cLL[0]);cLL.forEach(p=>b.extend(p));map3d.fitBounds(b,{padding:isM?{top:65,left:24,right:50,bottom:250}:{top:80,left:60,right:380,bottom:250},pitch:58,maxZoom:16.5,duration:800});}
-  else map.fitBounds(ml.getBounds(),{paddingTopLeft:[24,56],paddingBottomRight:isM?[48,260]:[380,250],maxZoom:17});
-  const steps=buildSteps(segs,it.poi.name);activeRoute={segments:segs,steps,totalMeters:cD,totalTimeSec:cT,item:it};lastSpokenStepIdx=-1;
-  removeNavMarker();createOrUpdateNavMarker(segs[0].lat1,segs[0].lon1,segs[0].bearing);
-  $('rc-cat').innerText=`${t('cat_'+it.poi.cat)} • ${getActiveProfileLabel()}${nightSafeMode?' • '+t('nightTag'):''}`;$('rc-name').innerText=it.poi.name;
-  $('rc-dist').innerText=`${Math.round(cD)} m`;$('rc-time').innerText=`${(cT/60).toFixed(1)} ${t('minUnit')}`;$('rc-climb').innerText=`+${Math.round(it.climb)} m`;$('rc-slope').innerText=`%${(it.slopeMax*100).toFixed(1)}`;
-  $('steps-toggle-label').innerHTML=`<i class="fa-solid fa-route"></i> ${t('stepsLbl')} (${steps.length} ${t('stepUnit')})`;
-  const wb=$('route-warn-banner');if(isL){wb.style.display='block';wb.innerHTML=`${t('lgTac')}: %${Math.round(it.tactileRatio*100)} (${t('limited')})`;}else wb.style.display='none';
-  renderElevationChart(segs,cD);renderStepsList(0);updateLiveHUD(0,cD,segs[0].grade,steps[0].length);
-  toggleStepsAccordion(!isM);$('route-card').classList.add('open');document.body.classList.add('route-open');
-  triggerHaptic(35);speakTR(`${it.poi.name}, ${Math.round(cD)} m.`);
-}
-
 function renderStepsList(aIdx){
   const l=$('steps-list');l.innerHTML='';if(!activeRoute)return;
   activeRoute.steps.forEach((st,i)=>{
     const r=document.createElement('div');r.className=`step-row ${i===aIdx?'active-step':(i<aIdx?'done-step':'')}`;r.id=`step-row-${i}`;
-    const ag=st.length>0?(st.weightedGrade/st.length)*100:0,sub=st.isArrive?'✓':`${ag>=0?'+':''}%${ag.toFixed(1)}`;
-    r.innerHTML=`<div style="display:flex;align-items:center;gap:7px;min-width:0;">${mIconHtml(st.maneuver)}<div><div style="font-weight:700;">${st.maneuver.text}</div><div style="font-size:9.5px;color:var(--text-muted);">${sub}</div></div></div><b style="font-family:var(--font-mono);flex-shrink:0;">${st.isArrive?'✓':`${Math.round(st.length)}m`}</b>`;
+    const ag=st.length>0?(st.weightedGrade/st.length)*100:0,sub=(st.isArrive||st.isStop)?'✓':`${ag>=0?'+':''}%${ag.toFixed(1)}`;
+    r.innerHTML=`<div style="display:flex;align-items:center;gap:7px;min-width:0;">${mIconHtml(st.maneuver)}<div><div style="font-weight:700;">${st.maneuver.text}</div><div style="font-size:9.5px;color:var(--text-muted);">${sub}</div></div></div><b style="font-family:var(--font-mono);flex-shrink:0;">${(st.isArrive||st.isStop)?'✓':`${Math.round(st.length)}m`}</b>`;
     r.onclick=()=>{if(is3DMode&&map3d)map3d.flyTo({center:[st.coord[1],st.coord[0]],zoom:16.5,pitch:60,duration:500});else map.flyTo(st.coord,17,{duration:.45});if(!simState.running){createOrUpdateNavMarker(st.coord[0],st.coord[1],st.bearing);highlightStep(i);updateLiveHUD(i,Math.max(0,activeRoute.totalMeters-st.startDist),st.length>0?st.weightedGrade/st.length:0,st.length);}};
     l.appendChild(r);
   });
@@ -1140,14 +1578,29 @@ function highlightStep(a){
   if(!activeRoute)return;
   activeRoute.steps.forEach((_,i)=>{const e=$(`step-row-${i}`);if(e){e.classList.toggle('active-step',i===a);e.classList.toggle('done-step',i<a);}});
   $(`step-row-${a}`)?.scrollIntoView({block:'nearest',behavior:'smooth'});
-  if(simState.running&&a!==lastSpokenStepIdx){lastSpokenStepIdx=a;const s=activeRoute.steps[a];if(s.maneuver.vibrate)triggerHaptic(s.maneuver.vibrate);if(simState.speedMult<=3||s.isArrive)speakTR(s.maneuver.text);}
+  if(simState.running&&a!==lastSpokenStepIdx){lastSpokenStepIdx=a;const s=activeRoute.steps[a];if(s.maneuver.vibrate)triggerHaptic(s.maneuver.vibrate);if(simState.speedMult<=3||s.isArrive||s.isStop)speakTR(s.maneuver.text);}
 }
 function updateLiveHUD(i,rem,g,dn){const s=activeRoute.steps[i],nx=activeRoute.steps[i+1];$('hud-icon').innerHTML=mIconHtml(s.maneuver);$('hud-text').innerText=s.maneuver.text;$('hud-sub').innerText=s.isArrive?`${Math.round(activeRoute.totalMeters)}m`:`${Math.max(1,Math.round(dn))}m → ${nx?nx.maneuver.text:''} | %${(g*100).toFixed(1)}`;}
 
-function toggleWalkSimulation(){if(!activeRoute)return;if(gpsState.active)stopLiveGPS();if(simState.running)pauseWalkSimulation();else{if(simState.elapsedSimSec>=activeRoute.totalTimeSec)simState.elapsedSimSec=0;lastSpokenStepIdx=-1;follow3DCam=true;simState.running=true;simState.lastTs=performance.now();$('btn-sim-play').innerHTML=`<i class="fa-solid fa-pause"></i><span>${t('pause')}</span>`;simState.rafId=requestAnimationFrame(stepSim);}}
-function pauseWalkSimulation(){simState.running=false;if(simState.rafId)cancelAnimationFrame(simState.rafId);simState.rafId=null;$('btn-sim-play').innerHTML=`<i class="fa-solid fa-play"></i><span>${t('play')}</span>`;}
-function stopWalkSimulation(){pauseWalkSimulation();simState.elapsedSimSec=0;}
+function resume3DFollow(){
+  follow3DCam=true;
+  $('btn-follow-3d').classList.remove('show');
+}
+function toggleWalkSimulation(){
+  if(!activeRoute)return;if(gpsState.active)stopLiveGPS();
+  if(simState.running)pauseWalkSimulation();
+  else{
+    if(simState.elapsedSimSec>=activeRoute.totalTimeSec){simState.elapsedSimSec=0;simState.announcedStops.clear();}
+    lastSpokenStepIdx=-1;follow3DCam=true;$('btn-follow-3d').classList.remove('show');
+    simState.running=true;simState.lastTs=performance.now();
+    $('btn-sim-play').innerHTML=`<i class="fa-solid fa-pause"></i><span>${t('pause')}</span>`;
+    simState.rafId=requestAnimationFrame(stepSim);
+  }
+}
+function pauseWalkSimulation(){simState.running=false;if(simState.rafId)cancelAnimationFrame(simState.rafId);simState.rafId=null;$('btn-follow-3d').classList.remove('show');$('btn-sim-play').innerHTML=`<i class="fa-solid fa-play"></i><span>${t('play')}</span>`;}
+function stopWalkSimulation(){pauseWalkSimulation();simState.elapsedSimSec=0;simState.announcedStops.clear();}
 function cycleSimSpeed(){simState.speedMult=simState.speeds[(simState.speeds.indexOf(simState.speedMult)+1)%simState.speeds.length];$('btn-sim-speed').innerText=`${simState.speedMult}x`;}
+
 function stepSim(ts){
   if(!simState.running||!activeRoute)return;const dt=Math.min(.1,(ts-simState.lastTs)/1000);simState.lastTs=ts;simState.elapsedSimSec+=dt*simState.speedMult;
   const{segments,steps,totalTimeSec,totalMeters}=activeRoute;
@@ -1156,8 +1609,20 @@ function stepSim(ts){
   const sg=segments[si],f=sg.timeSec>0?Math.max(0,Math.min(1,(simState.elapsedSimSec-sg.cumTimeStart)/sg.timeSec)):1,lat=sg.lat1+(sg.lat2-sg.lat1)*f,lon=sg.lon1+(sg.lon2-sg.lon1)*f,dist=sg.cumDistStart+sg.length*f;
   const br=lerpBearing(currentNavBearing,sg.bearing,Math.min(1,dt*10));
   createOrUpdateNavMarker(lat,lon,br);drawTrail(si,lat,lon);
-  if(is3DMode&&map3d&&map3dReady&&follow3DCam)map3d.jumpTo({center:[lon,lat],bearing:br,pitch:60});
-  let ai=0;for(let i=0;i<steps.length-1;i++)if(dist>=steps[i].startDist&&dist<=steps[i].endDist+.5){ai=i;break;}
+  if(is3DMode&&map3d&&map3dReady&&follow3DCam){
+    const smoothCamBr=lerpBearing(map3d.getBearing(),br,Math.min(1,dt*4.5));
+    map3d.jumpTo({center:[lon,lat],bearing:smoothCamBr,pitch:60});
+  }
+  // Ara durakları atlamadan anons et
+  for(let i=0;i<steps.length-1;i++){
+    if(steps[i].isStop && dist>=steps[i].startDist-1 && !simState.announcedStops.has(i)){
+      simState.announcedStops.add(i);
+      if(steps[i].maneuver.vibrate)triggerHaptic(steps[i].maneuver.vibrate);
+      speakTR(steps[i].maneuver.text);
+      showToast(steps[i].maneuver.text);
+    }
+  }
+  let ai=0;for(let i=0;i<steps.length-1;i++)if(!steps[i].isStop&&dist>=steps[i].startDist&&dist<=steps[i].endDist+.5){ai=i;break;}
   highlightStep(ai);updateLiveHUD(ai,Math.max(0,totalMeters-dist),sg.grade,Math.max(0,steps[ai].endDist-dist));
   simState.rafId=requestAnimationFrame(stepSim);
 }
@@ -1165,8 +1630,8 @@ function drawTrail(si,lat,lon){progressLayer.clearLayers();if(!activeRoute)retur
 
 function showGpsNote(m){const e=$('gps-note');if(!m){e.style.display='none';return;}e.innerText=m;e.style.display='block';}
 async function toggleLiveGPS(){
-  if(gpsState.active){stopLiveGPS();return;}if(!navigator.geolocation){showGpsNote('GPS N/A');return;}
-  stopWalkSimulation();gpsState.active=true;$('btn-live-gps').classList.add('active-gps');showGpsNote('GPS...');
+  if(gpsState.active){stopLiveGPS();return;}if(!navigator.geolocation){showGpsNote(t('gpsNa'));return;}
+  stopWalkSimulation();gpsState.active=true;$('btn-live-gps').classList.add('active-gps');showGpsNote(t('gpsWait'));
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){try{await DeviceOrientationEvent.requestPermission();}catch(_){}}
   gpsState.compassHandler=ev=>{if(!gpsState.active||!navMarker)return;const h=typeof ev.webkitCompassHeading==='number'?ev.webkitCompassHeading:(ev.alpha!==null?(360-ev.alpha)%360:null);if(h!==null){const p=navMarker.getLatLng();createOrUpdateNavMarker(p.lat,p.lng,h);}};
   window.addEventListener('deviceorientation',gpsState.compassHandler,true);
@@ -1175,18 +1640,19 @@ async function toggleLiveGPS(){
     let h=p.coords.heading;
     if((h===null||isNaN(h))&&gpsState.lastCoords&&map.distance(gpsState.lastCoords,[lat,lon])>2)h=getBearing(gpsState.lastCoords[0],gpsState.lastCoords[1],lat,lon);
     gpsState.lastCoords=[lat,lon];
-    if(map.distance([lat,lon],cityConfig[currentCityKey].center)>2500){showGpsNote('Out of pilot area');if(h!==null&&!isNaN(h)&&navMarker){const cp=navMarker.getLatLng();createOrUpdateNavMarker(cp.lat,cp.lng,h);}return;}
+    if(map.distance([lat,lon],cityConfig[currentCityKey].center)>2500){showGpsNote(t('gpsOut'));if(h!==null&&!isNaN(h)&&navMarker){const cp=navMarker.getLatLng();createOrUpdateNavMarker(cp.lat,cp.lng,h);}return;}
     showGpsNote(null);createOrUpdateNavMarker(lat,lon,(h!==null&&!isNaN(h))?h:currentNavBearing);
     if(is3DMode&&map3d)map3d.panTo([lon,lat]);else map.panTo([lat,lon],{animate:true});
   },e=>{showGpsNote(e.message);stopLiveGPS(true);},{enableHighAccuracy:true,maximumAge:2000,timeout:10000});
 }
 function stopLiveGPS(k=false){gpsState.active=false;if(gpsState.watchId!==null){navigator.geolocation.clearWatch(gpsState.watchId);gpsState.watchId=null;}if(gpsState.compassHandler){window.removeEventListener('deviceorientation',gpsState.compassHandler,true);gpsState.compassHandler=null;}$('btn-live-gps').classList.remove('active-gps');if(!k)showGpsNote(null);}
-function clearSelectedRoute(){stopWalkSimulation();stopLiveGPS();routeLayer.clearLayers();progressLayer.clearLayers();removeNavMarker();activeRoute=null;lastRoute3DData=null;lastProgress3DCoords=null;selectedPoiName=null;if(map3d&&map3dReady)sync3DRoute();$('route-card').classList.remove('open');document.body.classList.remove('route-open');document.querySelectorAll('.poi-card').forEach(x=>x.classList.remove('selected'));}
+function clearSelectedRoute(){stopWalkSimulation();stopLiveGPS();routeLayer.clearLayers();progressLayer.clearLayers();renderChainStopMarkers([]);removeNavMarker();activeRoute=null;lastRoute3DData=null;lastProgress3DCoords=null;selectedPoiName=null;if(map3d&&map3dReady)sync3DRoute();$('route-card').classList.remove('open');document.body.classList.remove('route-open');document.querySelectorAll('.poi-card').forEach(x=>x.classList.remove('selected'));}
 
 const EMPTY_FC={type:'FeatureCollection',features:[]};
 const segsToFC=s=>({type:'FeatureCollection',features:s.map(x=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[[x[0][1],x[0][0]],[x[1][1],x[1][0]]]}}))});
 function toggle3DView(){
   is3DMode=!is3DMode;$('map3d').classList.toggle('active',is3DMode);$('btn-toggle-3d').classList.toggle('active',is3DMode);$('btn-3d-text').innerText=is3DMode?'2D':'3D';$('btn-3d-rotate').classList.toggle('show',is3DMode);
+  if(!is3DMode)$('btn-follow-3d').classList.remove('show');
   if(is3DMode){
     const c=map.getCenter(),z=Math.max(12.5,map.getZoom()-.85);
     if(!map3d)init3DMap(c.lng,c.lat,z);else{map3d.resize();map3d.jumpTo({center:[c.lng,c.lat],zoom:z,pitch:0,bearing:0});setTimeout(()=>map3d.easeTo({pitch:58,bearing:-18,duration:850}),40);if(map3dReady){map3d.getCanvas().style.cursor=reportMode?'crosshair':'';update3DBaseStyle();sync3DData();sync3DRoute();}}
@@ -1216,9 +1682,9 @@ function init3DMap(lng,lat,zoom){
       map3d.addLayer({id:'u15-route-line',type:'line',source:'u15-route',layout:{'line-cap':'round'},paint:{'line-color':'#f59e0b','line-width':4.8,'line-opacity':.98}});
       map3d.addLayer({id:'u15-progress-line',type:'line',source:'u15-progress',layout:{'line-cap':'round'},paint:{'line-color':'#059669','line-width':5.2,'line-opacity':.98}});
       barrierHoverPopup3d=new maplibregl.Popup({closeButton:false,closeOnClick:false,offset:10});
-      map3d.on('mousemove','u15-barriers-line',e=>{const p=e.features?.[0]?.properties;if(p)barrierHoverPopup3d.setLngLat(e.lngLat).setHTML(`<strong style="color:#e11d48;font-size:11px;">${p.title}</strong><div style="font-size:10px;">${p.detail}</div>`).addTo(map3d);});
+      map3d.on('mousemove','u15-barriers-line',e=>{map3d.getCanvas().style.cursor='pointer';const p=e.features?.[0]?.properties;if(p)barrierHoverPopup3d.setLngLat(e.lngLat).setHTML(`<strong style="color:#e11d48;font-size:11px;">${p.title}</strong><div style="font-size:10px;">${p.detail}</div>`).addTo(map3d);});
       map3d.on('mouseleave','u15-barriers-line',()=>{map3d.getCanvas().style.cursor=reportMode?'crosshair':'';barrierHoverPopup3d.remove();});
-      map3d.on('dragstart',()=>{if(simState.running)follow3DCam=false;});
+      map3d.on('dragstart',()=>{if(simState.running){follow3DCam=false;$('btn-follow-3d').classList.add('show');}});
       map3d.on('click',e=>{
         const hits=map3d.queryRenderedFeatures(e.point,{layers:['u15-barriers-line']});
         if(!reportMode&&hits.length){const p=hits[0].properties;new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<strong style="color:var(--danger);">${p.title}</strong><div style="font-size:11px;margin-top:3px;">${p.detail} (${p.len} m)</div>`).addTo(map3d);return;}
@@ -1240,7 +1706,7 @@ function update3DBaseStyle(){
 function sync3DPOIs(){
   if(!map3d||!map3dReady||!lastRender3DData)return;
   poiMarkers3d.forEach(m=>m.remove());poiMarkers3d=[];
-  lastRender3DData.renderedPois.forEach(it=>{const cc=categories[it.poi.cat],el=document.createElement('div');el.className=`custom-poi-icon ${it.iconClass}`;el.style.cssText=`width:26px;height:26px;background:${cc.color};`;el.innerHTML=`<i class="fa-solid ${cc.icon}"></i>`;el.addEventListener('click',ev=>{ev.stopPropagation();selectedPoiName=it.poi.name;if(it.hasRoute)drawRealDijkstraRoute(it);});poiMarkers3d.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([it.poi.coords[1],it.poi.coords[0]]).setPopup(new maplibregl.Popup({offset:16}).setHTML(it.popupHtml)).addTo(map3d));});
+  lastRender3DData.renderedPois.forEach(it=>{const cc=categories[it.poi.cat],el=document.createElement('div');el.className=`custom-poi-icon ${it.iconClass}`;el.style.cssText=`width:26px;height:26px;background:${cc.color};`;el.innerHTML=`<i class="fa-solid ${cc.icon}"></i>`;el.addEventListener('click',ev=>{ev.stopPropagation();selectedPoiName=it.poi.name;if(it.hasRoute)drawRealDijkstraRoute(it,'fastest');});poiMarkers3d.push(new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([it.poi.coords[1],it.poi.coords[0]]).setPopup(new maplibregl.Popup({offset:16}).setHTML(it.popupHtml)).addTo(map3d));});
 }
 function sync3DData(){
   if(!map3d||!map3dReady||!lastRender3DData)return;const d=lastRender3DData;
@@ -1255,10 +1721,15 @@ function sync3DData(){
 }
 function sync3DRoute(){
   if(!map3d||!map3dReady)return;const rs=map3d.getSource('u15-route'),ps=map3d.getSource('u15-progress');
+  stopMarkers3d.forEach(m=>m.remove());stopMarkers3d=[];
   if(!lastRoute3DData){rs?.setData(EMPTY_FC);ps?.setData(EMPTY_FC);if(navMarker3d){navMarker3d.remove();navMarker3d=null;}return;}
   rs?.setData({type:'Feature',geometry:{type:'LineString',coordinates:lastRoute3DData.coordsLonLat}});
   map3d.setPaintProperty('u15-route-line','line-color',lastRoute3DData.color);
   ps?.setData(lastProgress3DCoords?{type:'Feature',geometry:{type:'LineString',coordinates:lastProgress3DCoords}}:EMPTY_FC);
+  activeChainStops.forEach((poi,idx)=>{
+    const w=document.createElement('div');w.innerHTML=`<div class="chain-stop-pin">${idx+1}</div>`;
+    stopMarkers3d.push(new maplibregl.Marker({element:w.firstElementChild,anchor:'center'}).setLngLat([poi.coords[1],poi.coords[0]]).addTo(map3d));
+  });
   if(navMarker){const p=navMarker.getLatLng();if(navMarker3d){navMarker3d.remove();navMarker3d=null;}createOrUpdateNavMarker(p.lat,p.lng,currentNavBearing);}
 }
 
@@ -1279,7 +1750,9 @@ window.addEventListener('offline',()=>showToast(currentLang==='en'?'Offline mode
 window.addEventListener('online',()=>fetchCityWeather(currentCityKey));
 if(window.Capacitor?.Plugins?.App){
   window.Capacitor.Plugins.App.addListener('backButton',()=>{
-    if($('report-modal').classList.contains('open'))closeReportModal();
+    if($('equity-modal').classList.contains('open'))closeEquityModal();
+    else if($('env-modal').classList.contains('open'))closeEnvModal();
+    else if($('report-modal').classList.contains('open'))closeReportModal();
     else if(reportMode)toggleReportMode(false);
     else if($('route-card').classList.contains('open'))clearSelectedRoute();
     else if($('drawer-panel').classList.contains('mobile-open'))setMobileView('map');
